@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/screens/menu.dart';
 import 'package:onenightfit_mobile/screens/empty_page.dart';
+import 'package:onenightfit_mobile/screens/inspo_form.dart';
 
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
@@ -61,6 +62,20 @@ class LeftDrawer extends StatelessWidget {
             title: const Text('Inspo'),
             onTap: () => _goTo(context, 'Inspo'),
           ),
+
+          ListTile(
+            leading: const Icon(Icons.add_photo_alternate_outlined),
+            title: const Text('Upload Inspo'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const InspoFormPage(),
+                ),
+              );
+            },
+          ),
+
           ListTile(
             leading: const Icon(Icons.checkroom_outlined),
             title: const Text('Catalog'),
@@ -76,7 +91,7 @@ class LeftDrawer extends StatelessWidget {
             leading: const Icon(Icons.logout, color: Colors.red),
             title: const Text('Log Out', style: TextStyle(color: Colors.red)),
             onTap: () {
-              Navigator.pop(context); // tutup drawer
+              Navigator.pop(context); 
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(
