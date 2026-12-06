@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/screens/menu.dart';
 import 'package:onenightfit_mobile/screens/empty_page.dart';
 import 'package:onenightfit_mobile/features/inspo/screens/inspo_screen.dart';
-import 'package:onenightfit_mobile/screens/inspo_form.dart';
 
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
@@ -68,18 +67,6 @@ class LeftDrawer extends StatelessWidget {
               );
             },
           ),
-
-          ListTile(
-            leading: const Icon(Icons.add_photo_alternate_outlined),
-            title: const Text('Upload Inspo'),
-            onTap: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const InspoScreen()),
-              );
-            },
-          ),
-
           ListTile(
             leading: const Icon(Icons.checkroom_outlined),
             title: const Text('Catalog'),
