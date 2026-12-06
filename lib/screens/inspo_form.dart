@@ -55,16 +55,6 @@ class _InspoFormPageState extends State<InspoFormPage> {
     });
   }
 
-  List<String> _cleanHashtags(String raw) {
-    final result = <String>[];
-    for (final part in raw.split(',')) {
-      var name = part.trim().replaceAll(RegExp(r'[^\w]'), '').toLowerCase();
-      if (name.length > 30) name = name.substring(0, 30);
-      if (name.isNotEmpty && !result.contains(name)) result.add(name);
-    }
-    return result.take(5).toList();
-  }
-
   void _resetForm() {
     _formKey.currentState!.reset();
     setState(() {
