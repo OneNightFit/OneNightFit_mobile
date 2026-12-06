@@ -41,7 +41,7 @@ class _InspoScreenState extends State<InspoScreen> {
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       drawer: const LeftDrawer(),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
           final added = await Navigator.push<bool>(
             context,
@@ -49,7 +49,8 @@ class _InspoScreenState extends State<InspoScreen> {
           );
           if (added == true) _refresh();
         },
-        child: const Icon(Icons.add),
+        icon:const Icon(Icons.add),
+        label: const Text('Upload'),
       ),
       body: FutureBuilder<List<InspoPost>>(
         future: _future,
