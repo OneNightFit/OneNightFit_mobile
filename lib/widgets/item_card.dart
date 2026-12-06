@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/catalog/screens/catalog_screen.dart';
 import 'package:onenightfit_mobile/screens/empty_page.dart';
-import 'package:onenightfit_mobile/screens/inspo_form.dart';
+import 'package:onenightfit_mobile/features/inspo/screens/inspo_screen.dart';
 
 class ItemHomepage {
   final String name;
@@ -37,7 +37,7 @@ class ItemCard extends StatelessWidget {
           if (item.name == "Inspo") {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const InspoFormPage()),
+              MaterialPageRoute(builder: (context) => const InspoScreen()),
             );
           } else if (item.name == "Catalog") {
             Navigator.push(

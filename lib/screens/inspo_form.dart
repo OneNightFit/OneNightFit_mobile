@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:onenightfit_mobile/widgets/left_drawer.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
+import 'package:onenightfit_mobile/features/inspo/services/inspo_services.dart';
 
 class InspoFormPage extends StatefulWidget {
   const InspoFormPage({super.key});
@@ -33,7 +35,9 @@ class _InspoFormPageState extends State<InspoFormPage> {
 
     final name = picked.name.toLowerCase();
     final okType =
-        name.endsWith('.jpg') || name.endsWith('.jpeg') || name.endsWith('.png');
+        name.endsWith('.jpg') ||
+        name.endsWith('.jpeg') ||
+        name.endsWith('.png');
     final size = await picked.length();
 
     String? error;
@@ -51,16 +55,6 @@ class _InspoFormPageState extends State<InspoFormPage> {
     });
   }
 
-  List<String> _cleanHashtags(String raw) {
-    final result = <String>[];
-    for (final part in raw.split(',')) {
-      var name = part.trim().replaceAll(RegExp(r'[^\w]'), '').toLowerCase();
-      if (name.length > 30) name = name.substring(0, 30);
-      if (name.isNotEmpty && !result.contains(name)) result.add(name);
-    }
-    return result.take(5).toList();
-  }
-
   void _resetForm() {
     _formKey.currentState!.reset();
     setState(() {
@@ -74,45 +68,53 @@ class _InspoFormPageState extends State<InspoFormPage> {
     });
   }
 
-  void _submit() {
-    final formValid = _formKey.currentState!.validate();
-    if (_image == null && _imageError == null) {
-      setState(() => _imageError = 'Foto wajib diunggah.');
-    }
-    if (!formValid || _image == null) return;
-
-    final tags = _cleanHashtags(_hashtags);
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Inspo berhasil ditambahkan!'),
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Judul: $_title'),
-              Text('Caption: ${_caption.isEmpty ? "-" : _caption}'),
-              Text(
-                'Kategori: ${_selectedCategories.isEmpty ? "-" : _selectedCategories.join(", ")}',
-              ),
-              Text('Hashtag: ${tags.isEmpty ? "-" : tags.map((t) => "#$t").join(" ")}'),
-              Text('Foto: ${_image!.name}'),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            child: const Text('OK'),
-            onPressed: () {
-              Navigator.pop(context);
-              _resetForm();
-            },
-          ),
-        ],
-      ),
-    );
+  Future<void> _submit() async {
+  final formValid = _formKey.currentState!.validate();
+  if (_image == null && _imageError == null) {
+    setState(() => _imageError = 'Foto wajib diunggah.');
   }
+  if (!formValid || _image == null) return;
+
+  if (!AuthService.isLoggedIn) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Kamu harus login dulu.')),
+    );
+    return;
+  }
+
+  try {
+    await InspoService().createPost(
+      title: _title,
+      caption: _caption,
+      hashtags: _hashtags,
+      categories: _selectedCategories.toList(),
+      image: _image!,
+    );
+  } catch (e) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+    return;
+  }
+
+  if (!mounted) return;
+  await showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Inspo berhasil ditambahkan!'),
+      actions: [
+        TextButton(
+          child: const Text('OK'),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ],
+    ),
+  );
+
+   if (!mounted) return;
+  _resetForm();
+  Navigator.pop(context, true); 
+}
+
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +149,9 @@ class _InspoFormPageState extends State<InspoFormPage> {
                         height: 200,
                         decoration: BoxDecoration(
                           border: Border.all(
-                            color: _imageError != null ? Colors.red : Colors.grey,
+                            color: _imageError != null
+                                ? Colors.red
+                                : Colors.grey,
                           ),
                           borderRadius: BorderRadius.circular(5.0),
                         ),
@@ -156,7 +160,10 @@ class _InspoFormPageState extends State<InspoFormPage> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.add_photo_alternate_outlined, size: 40),
+                                    Icon(
+                                      Icons.add_photo_alternate_outlined,
+                                      size: 40,
+                                    ),
                                     SizedBox(height: 8),
                                     Text('Pilih foto (JPG/PNG, maks. 5 MB)'),
                                   ],
@@ -164,7 +171,10 @@ class _InspoFormPageState extends State<InspoFormPage> {
                               )
                             : ClipRRect(
                                 borderRadius: BorderRadius.circular(5.0),
-                                child: Image.memory(_imageBytes!, fit: BoxFit.cover),
+                                child: Image.memory(
+                                  _imageBytes!,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                       ),
                     ),
@@ -173,7 +183,10 @@ class _InspoFormPageState extends State<InspoFormPage> {
                         padding: const EdgeInsets.only(top: 6.0, left: 4.0),
                         child: Text(
                           _imageError!,
-                          style: const TextStyle(color: Colors.red, fontSize: 12),
+                          style: const TextStyle(
+                            color: Colors.red,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                   ],
