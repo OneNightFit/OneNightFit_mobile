@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/screens/menu.dart';
 import 'package:onenightfit_mobile/screens/empty_page.dart';
+import 'package:onenightfit_mobile/features/inspo/screens/inspo_screen.dart';
 import 'package:onenightfit_mobile/screens/inspo_form.dart';
 
 class LeftDrawer extends StatelessWidget {
@@ -60,7 +61,12 @@ class LeftDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.dashboard_outlined),
             title: const Text('Inspo'),
-            onTap: () => _goTo(context, 'Inspo'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => const InspoScreen()),
+              );
+            },
           ),
 
           ListTile(
@@ -69,9 +75,7 @@ class LeftDrawer extends StatelessWidget {
             onTap: () {
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => const InspoFormPage(),
-                ),
+                MaterialPageRoute(builder: (context) => const InspoScreen()),
               );
             },
           ),
@@ -91,11 +95,13 @@ class LeftDrawer extends StatelessWidget {
             leading: const Icon(Icons.logout, color: Colors.red),
             title: const Text('Log Out', style: TextStyle(color: Colors.red)),
             onTap: () {
-              Navigator.pop(context); 
+              Navigator.pop(context);
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(
-                  const SnackBar(content: Text('Log Out belum diimplementasikan')),
+                  const SnackBar(
+                    content: Text('Log Out belum diimplementasikan'),
+                  ),
                 );
             },
           ),
