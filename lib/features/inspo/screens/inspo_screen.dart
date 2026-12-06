@@ -4,6 +4,7 @@ import 'package:onenightfit_mobile/features/inspo/services/inspo_services.dart';
 import 'package:onenightfit_mobile/features/inspo/widgets/inspo_card.dart';
 import 'package:onenightfit_mobile/screens/inspo_form.dart';
 import 'package:onenightfit_mobile/widgets/left_drawer.dart';
+import 'package:onenightfit_mobile/features/inspo/screens/inspo_detail_screen.dart';
 
 class InspoScreen extends StatefulWidget {
   const InspoScreen({super.key});
@@ -88,7 +89,14 @@ class _InspoScreenState extends State<InspoScreen> {
                 childAspectRatio: 0.75,
               ),
               itemCount: posts.length,
-              itemBuilder: (context, i) => InspoCard(post: posts[i]),
+              itemBuilder: (context, i) => GestureDetector(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => InspoDetailScreen(postId: posts[i].id),
+                  ),
+                ),
+                child: InspoCard(post: posts[i]),
+              ),
             ),
           );
         },

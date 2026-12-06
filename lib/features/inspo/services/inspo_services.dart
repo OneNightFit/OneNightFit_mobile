@@ -19,6 +19,23 @@ class InspoService {
         .toList();
   }
 
+  Future<InspoPost> fetchPost(int id) async {
+    final headers = <String, String>{};
+    if (AuthService.isLoggedIn) {
+      headers['Authorization'] = 'Token ${AuthService.accessToken}';
+    }
+    final res = await http.get(
+      Uri.parse(ApiConfig.inspoPostDetail(id)),
+      headers: headers,
+    );
+    if (res.statusCode != 200) {
+      throw Exception('Gagal memuat detail (${res.statusCode})');
+    }
+    return InspoPost.fromJson(
+      jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>,
+    );
+  }
+
   Future<void> createPost({
     required String title,
     required String caption,
