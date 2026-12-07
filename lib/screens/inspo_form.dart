@@ -1,8 +1,9 @@
 import 'dart:typed_data';
-
+import 'package:onenightfit_mobile/widgets/gradient_button.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:onenightfit_mobile/widgets/left_drawer.dart';
+import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/features/inspo/services/inspo_services.dart';
 
@@ -249,19 +250,32 @@ class _InspoFormPageState extends State<InspoFormPage> {
                 child: Wrap(
                   spacing: 8,
                   children: _categories.map((c) {
-                    return FilterChip(
-                      label: Text(c),
-                      selected: _selectedCategories.contains(c),
-                      onSelected: (selected) {
-                        setState(() {
-                          if (selected) {
-                            _selectedCategories.add(c);
-                          } else {
-                            _selectedCategories.remove(c);
-                          }
-                        });
-                      },
-                    );
+                  return FilterChip(
+                    label: Text(
+                      c,
+                      style: TextStyle(
+                        color: _selectedCategories.contains(c)
+                            ? AppColors.purple8
+                            : AppColors.orange0,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    selected: _selectedCategories.contains(c),
+                    showCheckmark: true,
+                    checkmarkColor: AppColors.purple8,
+                    backgroundColor: Colors.transparent,
+                    selectedColor: AppColors.orange0,
+                    side: const BorderSide(color: AppColors.purple2),
+                    onSelected: (selected) {
+                      setState(() {
+                        if (selected) {
+                          _selectedCategories.add(c);
+                        } else {
+                          _selectedCategories.remove(c);
+                        }
+                      });
+                    },
+                  );
                   }).toList(),
                 ),
               ),
@@ -289,16 +303,7 @@ class _InspoFormPageState extends State<InspoFormPage> {
                 alignment: Alignment.bottomCenter,
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
-                  child: ElevatedButton(
-                    style: ButtonStyle(
-                      backgroundColor: WidgetStateProperty.all(colors.primary),
-                    ),
-                    onPressed: _submit,
-                    child: const Text(
-                      "Save",
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
+                  child: GradientButton(label: 'Save', onPressed: _submit),
                 ),
               ),
             ],
