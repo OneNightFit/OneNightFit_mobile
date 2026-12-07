@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
@@ -8,8 +9,16 @@ import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/features/inspo/models/inspo_model.dart';
 
 class InspoService {
-  Future<List<InspoPost>> fetchPosts() async {
-    final res = await http.get(Uri.parse(ApiConfig.inspoPosts));
+  Future<List<InspoPost>> fetchPosts({String q = ''}) async {
+    final uri = Uri.parse(ApiConfig.inspoPosts)
+        .replace(queryParameters: q.trim().isEmpty ? null : {'q': q.trim()});
+    debugPrint('GET $uri');
+
+    final headers = <String, String>{};
+    if (AuthService.isLoggedIn) {
+      headers['Authorization'] = 'Token ${AuthService.accessToken}';
+    }
+    final res = await http.get(uri, headers: headers);
     if (res.statusCode != 200) {
       throw Exception('Gagal memuat inspo (${res.statusCode})');
     }
@@ -17,6 +26,26 @@ class InspoService {
     return data
         .map((e) => InspoPost.fromJson(e as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<Map<String, dynamic>> toggleLike(int id) async {
+    final res = await http.post(
+      Uri.parse(ApiConfig.inspoLike(id)),
+      headers: {'Authorization': 'Token ${AuthService.accessToken}'},
+    );
+    if (res.statusCode != 200)
+      throw Exception('Gagal like (${res.statusCode})');
+    return jsonDecode(res.body) as Map<String, dynamic>;
+  }
+
+  Future<bool> toggleBookmark(int id) async {
+    final res = await http.post(
+      Uri.parse(ApiConfig.inspoBookmark(id)),
+      headers: {'Authorization': 'Token ${AuthService.accessToken}'},
+    );
+    if (res.statusCode != 200)
+      throw Exception('Gagal simpan (${res.statusCode})');
+    return (jsonDecode(res.body) as Map<String, dynamic>)['saved'] as bool;
   }
 
   Future<InspoPost> fetchPost(int id) async {
@@ -67,6 +96,57 @@ class InspoService {
       final body = await res.stream.bytesToString();
       final short = body.length > 300 ? body.substring(0, 300) : body;
       throw Exception('Upload gagal (${res.statusCode}): $short');
+    }
+  }
+
+  /// Edit postingan milik sendiri. [image] opsional: kalau null, foto lama dipakai.
+  Future<void> updatePost({
+    required int id,
+    required String title,
+    required String caption,
+    required String hashtags,
+    required List<String> categories,
+    XFile? image,
+  }) async {
+    final req = http.MultipartRequest(
+      'PATCH',
+      Uri.parse(ApiConfig.inspoPostDetail(id)),
+    );
+    req.headers['Authorization'] = 'Token ${AuthService.accessToken}';
+    req.fields['title'] = title;
+    req.fields['caption'] = caption;
+    req.fields['hashtags'] = hashtags;
+    req.fields['kategori'] = categories.join(',');
+
+    if (image != null) {
+      req.files.add(
+        http.MultipartFile.fromBytes(
+          'image',
+          await image.readAsBytes(),
+          filename: image.name,
+          contentType: MediaType(
+            'image',
+            image.name.toLowerCase().endsWith('.png') ? 'png' : 'jpeg',
+          ),
+        ),
+      );
+    }
+
+    final res = await req.send();
+    if (res.statusCode != 200) {
+      final body = await res.stream.bytesToString();
+      final short = body.length > 300 ? body.substring(0, 300) : body;
+      throw Exception('Edit gagal (${res.statusCode}): $short');
+    }
+  }
+
+  Future<void> deletePost(int id) async {
+    final res = await http.delete(
+      Uri.parse(ApiConfig.inspoPostDetail(id)),
+      headers: {'Authorization': 'Token ${AuthService.accessToken}'},
+    );
+    if (res.statusCode != 204 && res.statusCode != 200) {
+      throw Exception('Hapus gagal (${res.statusCode})');
     }
   }
 }
