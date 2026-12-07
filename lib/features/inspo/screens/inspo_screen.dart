@@ -128,13 +128,16 @@ class _InspoScreenState extends State<InspoScreen> {
                     ),
                     itemCount: posts.length,
                     itemBuilder: (context, i) => GestureDetector(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              InspoDetailScreen(postId: posts[i].id),
-                        ),
-                      ),
+                      onTap: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                InspoDetailScreen(postId: posts[i].id),
+                          ),
+                        );
+                        if (mounted) _refresh();
+                      },
                       child: InspoCard(post: posts[i]),
                     ),
                   ),

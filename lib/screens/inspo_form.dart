@@ -5,10 +5,13 @@ import 'package:image_picker/image_picker.dart';
 import 'package:onenightfit_mobile/widgets/left_drawer.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
+import 'package:onenightfit_mobile/features/inspo/models/inspo_model.dart';
 import 'package:onenightfit_mobile/features/inspo/services/inspo_services.dart';
 
 class InspoFormPage extends StatefulWidget {
-  const InspoFormPage({super.key});
+  final InspoPost? post;
+
+  const InspoFormPage({super.key, this.post});
 
   @override
   State<InspoFormPage> createState() => _InspoFormPageState();
@@ -21,6 +24,20 @@ class _InspoFormPageState extends State<InspoFormPage> {
   String _caption = "";
   String _hashtags = "";
   final Set<String> _selectedCategories = {};
+
+  bool get _isEdit => widget.post != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.post;
+    if (p != null) {
+      _title = p.title;
+      _caption = p.caption;
+      _hashtags = p.hashtags.join(', ');
+      _selectedCategories.addAll(p.categories);
+    }
+  }
 
   XFile? _image;
   Uint8List? _imageBytes;
@@ -71,10 +88,10 @@ class _InspoFormPageState extends State<InspoFormPage> {
 
   Future<void> _submit() async {
   final formValid = _formKey.currentState!.validate();
-  if (_image == null && _imageError == null) {
+  if (!_isEdit && _image == null && _imageError == null) {
     setState(() => _imageError = 'Foto wajib diunggah.');
   }
-  if (!formValid || _image == null) return;
+  if (!formValid || (!_isEdit && _image == null) || _imageError != null) return;
 
   if (!AuthService.isLoggedIn) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -84,13 +101,24 @@ class _InspoFormPageState extends State<InspoFormPage> {
   }
 
   try {
-    await InspoService().createPost(
-      title: _title,
-      caption: _caption,
-      hashtags: _hashtags,
-      categories: _selectedCategories.toList(),
-      image: _image!,
-    );
+    if (_isEdit) {
+      await InspoService().updatePost(
+        id: widget.post!.id,
+        title: _title,
+        caption: _caption,
+        hashtags: _hashtags,
+        categories: _selectedCategories.toList(),
+        image: _image,
+      );
+    } else {
+      await InspoService().createPost(
+        title: _title,
+        caption: _caption,
+        hashtags: _hashtags,
+        categories: _selectedCategories.toList(),
+        image: _image!,
+      );
+    }
   } catch (e) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
@@ -101,7 +129,9 @@ class _InspoFormPageState extends State<InspoFormPage> {
   await showDialog(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Inspo berhasil ditambahkan!'),
+      title: Text(_isEdit
+          ? 'Inspo berhasil diperbarui!'
+          : 'Inspo berhasil ditambahkan!'),
       actions: [
         TextButton(
           child: const Text('OK'),
@@ -111,9 +141,9 @@ class _InspoFormPageState extends State<InspoFormPage> {
     ),
   );
 
-   if (!mounted) return;
-  _resetForm();
-  Navigator.pop(context, true); 
+  if (!mounted) return;
+  if (!_isEdit) _resetForm();
+  Navigator.pop(context, true);
 }
 
 
@@ -123,14 +153,14 @@ class _InspoFormPageState extends State<InspoFormPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Upload Inspo',
+        title: Text(
+          _isEdit ? 'Edit Inspo' : 'Upload Inspo',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         backgroundColor: colors.primary,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      drawer: const LeftDrawer(),
+      drawer: _isEdit ? null : const LeftDrawer(),
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -156,7 +186,19 @@ class _InspoFormPageState extends State<InspoFormPage> {
                           ),
                           borderRadius: BorderRadius.circular(5.0),
                         ),
-                        child: _imageBytes == null
+                        child: _imageBytes == null && _isEdit
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(5.0),
+                                child: Image.network(
+                                  widget.post!.imageUrl,
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (c, e, s) => const Center(
+                                    child: Icon(Icons.broken_image_outlined),
+                                  ),
+                                ),
+                              )
+                            : _imageBytes == null
                             ? const Center(
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
@@ -198,6 +240,7 @@ class _InspoFormPageState extends State<InspoFormPage> {
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: TextFormField(
+                  initialValue: _title,
                   maxLength: 100,
                   decoration: InputDecoration(
                     hintText: "Judul Postingan",
@@ -222,6 +265,7 @@ class _InspoFormPageState extends State<InspoFormPage> {
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: TextFormField(
+                  initialValue: _caption,
                   maxLines: 4,
                   maxLength: 300,
                   decoration: InputDecoration(
@@ -284,6 +328,7 @@ class _InspoFormPageState extends State<InspoFormPage> {
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: TextFormField(
+                  initialValue: _hashtags,
                   decoration: InputDecoration(
                     hintText: "Contoh: ootd, formal, y2k",
                     labelText: "Hashtag",
@@ -303,7 +348,10 @@ class _InspoFormPageState extends State<InspoFormPage> {
                 alignment: Alignment.bottomCenter,
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
-                  child: GradientButton(label: 'Save', onPressed: _submit),
+                  child: GradientButton(
+                    label: _isEdit ? 'Simpan Perubahan' : 'Save',
+                    onPressed: _submit,
+                  ),
                 ),
               ),
             ],
