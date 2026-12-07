@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:onenightfit_mobile/catalog/screens/catalog_screen.dart';
 import 'package:onenightfit_mobile/screens/menu.dart';
 import 'package:onenightfit_mobile/screens/empty_page.dart';
+import 'package:onenightfit_mobile/features/inspo/screens/inspo_screen.dart';
 
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
@@ -59,12 +61,22 @@ class LeftDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.dashboard_outlined),
             title: const Text('Inspo'),
-            onTap: () => _goTo(context, 'Inspo'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => const InspoScreen()),
+              );
+            },
           ),
           ListTile(
             leading: const Icon(Icons.checkroom_outlined),
             title: const Text('Catalog'),
-            onTap: () => _goTo(context, 'Catalog'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => const CatalogScreen()),
+              );
+            },
           ),
           ListTile(
             leading: const Icon(Icons.shopping_cart_outlined),
@@ -76,11 +88,13 @@ class LeftDrawer extends StatelessWidget {
             leading: const Icon(Icons.logout, color: Colors.red),
             title: const Text('Log Out', style: TextStyle(color: Colors.red)),
             onTap: () {
-              Navigator.pop(context); // tutup drawer
+              Navigator.pop(context);
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(
-                  const SnackBar(content: Text('Log Out belum diimplementasikan')),
+                  const SnackBar(
+                    content: Text('Log Out belum diimplementasikan'),
+                  ),
                 );
             },
           ),

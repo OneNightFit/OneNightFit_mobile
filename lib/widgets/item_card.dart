@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:onenightfit_mobile/catalog/screens/catalog_screen.dart';
 import 'package:onenightfit_mobile/screens/empty_page.dart';
+import 'package:onenightfit_mobile/features/inspo/screens/inspo_screen.dart';
 
 class ItemHomepage {
   final String name;
@@ -17,20 +19,37 @@ class ItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: item.name == "Logout"
-        ? Colors.red
-        :  Theme.of(context).colorScheme.secondary,
+          ? Colors.red
+          : Theme.of(context).colorScheme.secondary,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: () {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(content: Text("Kamu telah menekan tombol ${item.name}!"))
-            );
-          if (item.name != "Logout") {
+            if (item.name != "Catalog") {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text("Kamu telah menekan tombol ${item.name}!"),
+                  ),
+                );
+            }
+
+          if (item.name == "Inspo") {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => EmptyPage(title: item.name)),
+              MaterialPageRoute(builder: (context) => const InspoScreen()),
+            );
+          } else if (item.name == "Catalog") {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const CatalogScreen()),
+            );
+          } else if (item.name != "Logout") {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => EmptyPage(title: item.name),
+              ),
             );
           }
         },
@@ -40,11 +59,7 @@ class ItemCard extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  item.icon,
-                  color: Colors.white,
-                  size: 30.0,
-                ),
+                Icon(item.icon, color: Colors.white, size: 30.0),
                 const Padding(padding: EdgeInsets.all(3)),
                 Text(
                   item.name,

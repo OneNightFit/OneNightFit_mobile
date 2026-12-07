@@ -22,16 +22,25 @@ Anggota Kelompok:
 | Product Cart | Mengelola keranjang penyimpanan produk yang akan disewa oleh pengguna sebelum melakukan pemesanan. | **Create:** Menambahkan produk ke keranjang, membuat pesanan sewa (*booking*).<br>**Read:** Menampilkan daftar produk dalam keranjang.<br>**Update:** Mengubah lama hari peminjaman produk.<br>**Delete:** Menghapus produk dari keranjang. | Zahra Nayla Azfa |
 | Inspo | Wadah bagi pengguna untuk membagikan foto gaya busana mereka, termasuk outfit yang menggunakan baju sewaan ONF. Fitur meliputi Upload, Comment, Like, Share Bookmark, dan Search. | **Create:** Membuat unggahan foto *outfit* baru, membuat kategori bookmark baru, dan menyukai postingan.<br>**Read:** Menampilkan lini masa (*feed*) kiriman komunitas, pencarian, filter kategori, detail postingan, serta menampilkan halaman *My Post, Like,* dan *Bookmarks*.<br>**Update:** Mengedit postingan sendiri yang meliputi judul, *caption, hashtag*, kategori, foto, dan produk .<br>**Delete:** Menghapus kiriman milik sendiri, batal *like*, dan hapus *bookmark*. | Fahira Ryhanabila |
 
-## API
-
-https://fakeapi.platzi.com/en/about/introduction/
-
 ## User Roles
 
 - **Guest:** melihat katalog baju dan *inspo board*.
 - **User:** semua akses *Guest* dengan tambahan kelola keranjang, checkout, dan upload *inspo*.
 - **Seller:** semua akses *User* dengan tambahan membuat katalog produk untuk dijual.
 - **Admin:** kelola web, app, dan verifikasi.
+
+## API
+
+API
+Sumber data eksternal (dummy data untuk products dan inspo):
+https://fakestoreapi.com
+Data dari API eksternal tersebut tidak diakses langsung oleh aplikasi mobile. Data diambil oleh backend Django, disimpan ke database, lalu disajikan kembali melalui web service Django REST Framework (DRF). Penjelasan lengkap ada pada bagian Integrasi Aplikasi Mobile dan Situs Web.
+
+## Integrasi Aplikasi Mobile dan Situs Web (PWS) melalui Django REST Framework
+Aplikasi mobile OneNightFit dan situs web OneNightFit (proyek Tengah Semester, di-deploy di PWS) menggunakan satu backend dan satu database yang sama. Aplikasi mobile tidak memiliki database sendiri, seluruh data diambil dan diubah melalui web service berbasis Django REST Framework (DRF) yang berjalan pada proyek Django situs web. Dengan begitu, data yang dibuat di web (misalnya produk baru atau postingan inspo) langsung terlihat di aplikasi mobile, dan sebaliknya.
+Repositori situs web (backend): [OneNightFit](https://github.com/OneNightFit/OneNightFit) URL deployment PWS [(base URL API)] : [kayla-alifah-one-night-fit.pws.cs.ui.ac.id](kayla-alifah-one-night-fit.pws.cs.ui.ac.id)
+
+### Gambaran Arsitektur
 
 ## Link Figma
 
