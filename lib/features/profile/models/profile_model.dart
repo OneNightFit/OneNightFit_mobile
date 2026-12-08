@@ -13,8 +13,13 @@ class UserProfile {
     this.bio = '',
     this.phoneNumber = '',
     this.address = '',
+    this.city = '',
     this.clothingSize = '',
+    this.heightCm,
+    this.chestCm,
+    this.waistCm,
     this.favoriteStyle = '',
+    this.favoriteStyles = const [],
     this.shopName = '',
     this.shopDescription = '',
     this.avatarUrl,
@@ -46,10 +51,20 @@ class UserProfile {
   final String address;
 
   @JsonKey(defaultValue: '')
+  final String city;
+
+  @JsonKey(defaultValue: '')
   final String clothingSize;
+
+  final int? heightCm;
+  final int? chestCm;
+  final int? waistCm;
 
   @JsonKey(defaultValue: '')
   final String favoriteStyle;
+
+  @JsonKey(defaultValue: <String>[])
+  final List<String> favoriteStyles;
 
   @JsonKey(defaultValue: '')
   final String shopName;
@@ -68,6 +83,22 @@ class UserProfile {
   String get displayName {
     final full = '$firstName $lastName'.trim();
     return full.isNotEmpty ? full : username;
+  }
+
+  String get initials {
+    final parts = displayName.split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    if (parts.length >= 2) {
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    }
+    return displayName.isNotEmpty ? displayName[0].toUpperCase() : '?';
+  }
+
+  List<String> get resolvedStyles {
+    if (favoriteStyles.isNotEmpty) return favoriteStyles;
+    if (favoriteStyle.trim().isNotEmpty) {
+      return favoriteStyle.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    }
+    return const [];
   }
 
   factory UserProfile.fromJson(Map<String, dynamic> json) =>
