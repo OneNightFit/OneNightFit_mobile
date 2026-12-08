@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/inspo/models/inspo_model.dart';
+import 'package:onenightfit_mobile/widgets/app_network_image.dart';
 
 class BookmarkCard extends StatelessWidget {
   final InspoPost post;
@@ -29,17 +30,7 @@ class BookmarkCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.network(
-                    post.imageUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stack) => const Center(
-                      child: Icon(Icons.broken_image_outlined, size: 40),
-                    ),
-                    loadingBuilder: (context, child, progress) {
-                      if (progress == null) return child;
-                      return const Center(child: CircularProgressIndicator());
-                    },
-                  ),
+                  AppNetworkImage(post.imageUrl, fit: BoxFit.cover),
                   Positioned(
                     top: 8,
                     right: 8,

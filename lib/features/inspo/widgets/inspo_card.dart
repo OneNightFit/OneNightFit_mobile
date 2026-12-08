@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/features/inspo/models/inspo_model.dart';
+import 'package:onenightfit_mobile/widgets/app_network_image.dart';
 
 class InspoCard extends StatelessWidget {
   final InspoPost post;
@@ -17,17 +18,7 @@ class InspoCard extends StatelessWidget {
           Expanded(
             child: SizedBox(
               width: double.infinity,
-              child: Image.network(
-                post.imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stack) => const Center(
-                  child: Icon(Icons.broken_image_outlined, size: 40),
-                ),
-                loadingBuilder: (context, child, progress) {
-                  if (progress == null) return child;
-                  return const Center(child: CircularProgressIndicator());
-                },
-              ),
+              child: AppNetworkImage(post.imageUrl, fit: BoxFit.cover),
             ),
           ),
           Padding(
