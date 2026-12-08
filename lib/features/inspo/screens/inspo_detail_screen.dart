@@ -6,6 +6,7 @@ import 'package:onenightfit_mobile/features/inspo/services/inspo_services.dart';
 import 'package:onenightfit_mobile/features/inspo/widgets/inspo_card.dart';
 import 'package:onenightfit_mobile/screens/inspo_form.dart';
 import 'package:onenightfit_mobile/widgets/gradient_button.dart';
+import 'package:onenightfit_mobile/features/inspo/widgets/comment_sheet.dart';
 
 class InspoDetailScreen extends StatefulWidget {
   final int postId;
@@ -22,6 +23,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
   InspoPost? _post;
   Object? _error;
   List<InspoPost> _more = [];
+  final List<Comment> _comments = dummyComments();
 
   bool _liked = false;
   int _likeCount = 0;
@@ -104,7 +106,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
       MaterialPageRoute(builder: (context) => InspoFormPage(post: _post)),
     );
     if (updated == true && mounted) {
-      setState(() => _post = null); 
+      setState(() => _post = null);
       await _load();
       _toast('Postingan diperbarui.');
     }
@@ -133,7 +135,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
     try {
       await _service.deletePost(widget.postId);
       if (!mounted) return;
-      Navigator.pop(context, true); 
+      Navigator.pop(context, true);
     } catch (e) {
       _toast('$e');
     }
@@ -145,14 +147,11 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
     _toast('Tautan disalin.');
   }
 
-  void _onComment() {
-    showModalBottomSheet(
-      context: context,
-      builder: (context) => const SizedBox(
-        height: 160,
-        child: Center(child: Text('Komentar segera hadir.')),
-      ),
-    );
+  Future<void> _onComment() async {
+    await showCommentSheet(context, _comments);
+    if (mounted) {
+      setState(() {}); // refresh jumlah komentar
+    }
   }
 
   @override
@@ -212,6 +211,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
                     onPressed: _onComment,
                     icon: const Icon(Icons.mode_comment_outlined),
                   ),
+                  Text('${countComments(_comments)}'),
                   IconButton(
                     onPressed: _onShare,
                     icon: const Icon(Icons.share_outlined),
@@ -244,10 +244,8 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
               ),
               const SizedBox(height: 8),
 
-              Text(
-                p.title.isEmpty ? '(Tanpa judul)' : p.title,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
+              if (p.title.trim().isNotEmpty)
+                Text(p.title, style: Theme.of(context).textTheme.headlineSmall),
 
               if (p.price != null) ...[
                 const SizedBox(height: 4),
@@ -314,7 +312,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
                             builder: (context) => InspoDetailScreen(postId: id),
                           ),
                         );
-                        if (mounted) _load(); 
+                        if (mounted) _load();
                       },
                       child: InspoCard(post: _more[i]),
                     );

@@ -138,7 +138,6 @@ class InspoService {
     }
   }
 
-  /// Edit postingan milik sendiri. [image] opsional: kalau null, foto lama dipakai.
   Future<void> updatePost({
     required int id,
     required String title,
