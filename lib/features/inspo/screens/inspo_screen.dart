@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/features/inspo/models/inspo_model.dart';
 import 'package:onenightfit_mobile/features/inspo/screens/inspo_detail_screen.dart';
+import 'package:onenightfit_mobile/features/inspo/screens/bookmarks_screen.dart';
 import 'package:onenightfit_mobile/features/inspo/services/inspo_services.dart';
 import 'package:onenightfit_mobile/features/inspo/widgets/inspo_card.dart';
 import 'package:onenightfit_mobile/screens/inspo_form.dart';
@@ -17,6 +19,7 @@ class InspoScreen extends StatefulWidget {
 class _InspoScreenState extends State<InspoScreen> {
   final _service = InspoService();
   final _searchCtrl = TextEditingController();
+
   late Future<List<InspoPost>> _future;
 
   @override
@@ -32,8 +35,51 @@ class _InspoScreenState extends State<InspoScreen> {
   }
 
   Future<void> _refresh() async {
-    setState(() => _future = _service.fetchPosts(q: _searchCtrl.text));
+    setState(() {
+      _future = _service.fetchPosts(q: _searchCtrl.text);
+    });
+
     await _future;
+  }
+
+  Future<void> _openBookmarks() async {
+    if (!AuthService.isLoggedIn) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Kamu harus login dulu.')));
+      return;
+    }
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const BookmarksScreen()),
+    );
+  }
+
+  Future<void> _openInspoForm() async {
+    final added = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (context) => const InspoFormPage()),
+    );
+
+    if (!mounted) return;
+
+    if (added == true) {
+      await _refresh();
+    }
+  }
+
+  Future<void> _openPostDetail(int postId) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => InspoDetailScreen(postId: postId),
+      ),
+    );
+
+    if (!mounted) return;
+
+    await _refresh();
   }
 
   @override
@@ -43,52 +89,73 @@ class _InspoScreenState extends State<InspoScreen> {
         title: const Text('Inspo'),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
+
       drawer: const LeftDrawer(),
+
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          final added = await Navigator.push<bool>(
-            context,
-            MaterialPageRoute(builder: (context) => const InspoFormPage()),
-          );
-          if (added == true) _refresh();
-        },
+        onPressed: _openInspoForm,
         icon: const Icon(Icons.add),
         label: const Text('Upload'),
       ),
+
       body: Column(
         children: [
+          // Search bar dan bookmarks
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-            child: TextField(
-              controller: _searchCtrl,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _refresh(),
-              style: const TextStyle(color: AppColors.purple8),
-              decoration: InputDecoration(
-                hintText: 'Search styles, brands...',
-                hintStyle: const TextStyle(color: AppColors.gray4),
-                filled: true,
-                fillColor: AppColors.orange0,
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _searchCtrl,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => _refresh(),
+                    style: const TextStyle(color: AppColors.purple8),
+                    decoration: InputDecoration(
+                      hintText: 'Search styles, brands...',
+                      hintStyle: const TextStyle(color: AppColors.gray4),
+                      filled: true,
+                      fillColor: AppColors.orange0,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
+                      ),
+                      suffixIcon: IconButton(
+                        icon: const Icon(
+                          Icons.search,
+                          color: AppColors.purple8,
+                        ),
+                        onPressed: _refresh,
+                      ),
+                    ),
+                  ),
                 ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide.none,
+
+                const SizedBox(width: 8),
+
+                IconButton.outlined(
+                  tooltip: 'Bookmarks',
+                  icon: const Icon(Icons.bookmark_border),
+                  style: IconButton.styleFrom(
+                    foregroundColor: AppColors.orange0,
+                    side: const BorderSide(color: AppColors.orange0),
+                  ),
+                  onPressed: _openBookmarks,
                 ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide.none,
-                ),
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.search, color: AppColors.purple8),
-                  onPressed: _refresh,
-                ),
-              ),
+              ],
             ),
           ),
+
+          // Daftar inspo posts
           Expanded(
             child: FutureBuilder<List<InspoPost>>(
               future: _future,
@@ -96,47 +163,47 @@ class _InspoScreenState extends State<InspoScreen> {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return const Center(child: CircularProgressIndicator());
                 }
+
                 if (snapshot.hasError) {
                   return Center(
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text('${snapshot.error}', textAlign: TextAlign.center),
+                        const Text('Failed to load posts.'),
                         const SizedBox(height: 8),
-                        TextButton(
+                        ElevatedButton(
                           onPressed: _refresh,
-                          child: const Text('Coba lagi'),
+                          child: const Text('Try Again'),
                         ),
                       ],
                     ),
                   );
                 }
+
                 final posts = snapshot.data ?? [];
+
                 if (posts.isEmpty) {
-                  return const Center(child: Text('Tidak ada inspo ditemukan.'));
+                  return const Center(child: Text('No posts found.'));
                 }
+
                 return RefreshIndicator(
                   onRefresh: _refresh,
                   child: GridView.builder(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(12),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 8,
-                      childAspectRatio: 0.75,
-                    ),
-                    itemCount: posts.length,
-                    itemBuilder: (context, i) => GestureDetector(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              InspoDetailScreen(postId: posts[i].id),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 0.65,
                         ),
-                      ),
-                      child: InspoCard(post: posts[i]),
-                    ),
+                    itemCount: posts.length,
+                    itemBuilder: (context, i) {
+                      return GestureDetector(
+                        onTap: () => _openPostDetail(posts[i].id),
+                        child: InspoCard(post: posts[i]),
+                      );
+                    },
                   ),
                 );
               },
