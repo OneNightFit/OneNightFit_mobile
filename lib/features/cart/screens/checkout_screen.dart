@@ -137,7 +137,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         title: ShaderMask(
           blendMode: BlendMode.srcIn,
           shaderCallback: (bounds) => const LinearGradient(
-            colors: [AppColors.purple3, Colors.white],
+            colors: [AppColors.purple1, Colors.white],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ).createShader(bounds),
@@ -147,7 +147,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               color: Colors.white,
               fontFamily: 'InstrumentSerif',
               fontSize: 26,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w400,
               letterSpacing: 1.2,
             ),
           ),
