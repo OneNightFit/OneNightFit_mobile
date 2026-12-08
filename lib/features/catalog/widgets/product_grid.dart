@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:onenightfit_mobile/catalog/models/product_model.dart';
-import 'package:onenightfit_mobile/catalog/widgets/product_card.dart';
+import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/features/catalog/widgets/product_card.dart';
 
 class ProductGrid extends StatelessWidget {
   const ProductGrid({

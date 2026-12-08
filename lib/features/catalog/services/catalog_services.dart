@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:onenightfit_mobile/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 
 class CatalogService {

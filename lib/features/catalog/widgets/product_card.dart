@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:onenightfit_mobile/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
 
 class ProductCard extends StatelessWidget {
   const ProductCard({

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:onenightfit_mobile/catalog/models/product_model.dart';
-import 'package:onenightfit_mobile/catalog/screens/product_detail_screen.dart';
-import 'package:onenightfit_mobile/catalog/services/catalog_services.dart';
-import 'package:onenightfit_mobile/catalog/widgets/product_grid.dart';
+import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/features/catalog/screens/product_detail_screen.dart';
+import 'package:onenightfit_mobile/features/catalog/services/catalog_services.dart';
+import 'package:onenightfit_mobile/features/catalog/widgets/product_grid.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 
 class MyWishlistScreen extends StatefulWidget {

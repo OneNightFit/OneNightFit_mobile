@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:onenightfit_mobile/catalog/models/product_model.dart';
-import 'package:onenightfit_mobile/catalog/screens/product_detail_screen.dart';
+import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/features/catalog/screens/product_detail_screen.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/inspo/models/onf_product_model.dart';
 import 'package:onenightfit_mobile/widgets/app_network_image.dart';

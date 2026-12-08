@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:onenightfit_mobile/catalog/screens/catalog_screen.dart';
+import 'package:onenightfit_mobile/features/catalog/screens/catalog_screen.dart';
 import 'package:onenightfit_mobile/screens/empty_page.dart';
 import 'package:onenightfit_mobile/features/inspo/screens/inspo_screen.dart';
 import 'package:onenightfit_mobile/features/cart/screens/cart_screen.dart';

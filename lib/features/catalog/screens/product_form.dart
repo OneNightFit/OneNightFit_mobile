@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:onenightfit_mobile/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
 
 class ProductFormPage extends StatefulWidget {
   const ProductFormPage({super.key, this.initialProduct});

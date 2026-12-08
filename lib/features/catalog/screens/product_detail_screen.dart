@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:onenightfit_mobile/catalog/models/product_model.dart';
-import 'package:onenightfit_mobile/catalog/screens/product_form.dart';
-import 'package:onenightfit_mobile/catalog/services/catalog_services.dart';
+import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/features/catalog/screens/product_form.dart';
+import 'package:onenightfit_mobile/features/catalog/services/catalog_services.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 
 class ProductDetailScreen extends StatefulWidget {
