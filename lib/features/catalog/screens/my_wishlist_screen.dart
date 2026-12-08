@@ -88,12 +88,12 @@ class _MyWishlistScreenState extends State<MyWishlistScreen> {
   }
 
   Future<void> _openProduct(Product product) async {
-    final updated = await Navigator.of(context).push<bool>(
+    await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (context) => ProductDetailScreen(product: product),
       ),
     );
-    if (updated == true && mounted) _loadWishlist();
+    if (mounted) _loadWishlist();
   }
 
   String get _emptyMessage {
