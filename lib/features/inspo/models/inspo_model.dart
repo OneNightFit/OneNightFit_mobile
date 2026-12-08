@@ -1,3 +1,5 @@
+import 'package:onenightfit_mobile/features/inspo/models/onf_product_model.dart';
+
 class InspoPost {
   final int id;
   final String title;
@@ -13,6 +15,7 @@ class InspoPost {
   final bool saved;
   final List<String> hashtags;
   final List<String> categories;
+  final List<OnfProduct> products;
 
   InspoPost({
     required this.id,
@@ -29,6 +32,7 @@ class InspoPost {
     required this.saved,
     this.hashtags = const [],
     this.categories = const [],
+    this.products = const [],
   });
 
   factory InspoPost.fromJson(Map<String, dynamic> json) {
@@ -50,6 +54,9 @@ class InspoPost {
           .toList(),
       categories: ((json['categories'] ?? []) as List)
           .map((e) => e.toString())
+          .toList(),
+      products: ((json['products'] ?? []) as List)
+          .map((e) => OnfProduct.fromJson(e as Map<String, dynamic>))
           .toList(),
     );
   }

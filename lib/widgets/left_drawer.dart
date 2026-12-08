@@ -7,6 +7,7 @@ import 'package:onenightfit_mobile/features/auth/screens/login_screen.dart';
 import 'package:onenightfit_mobile/features/profile/screens/profile_screen.dart';
 import 'package:onenightfit_mobile/features/profile/services/profile_service.dart';
 import 'package:onenightfit_mobile/features/auth/services/auth_service.dart';
+import 'package:onenightfit_mobile/features/cart/screens/cart_screen.dart';
 
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
@@ -37,12 +38,18 @@ class LeftDrawer extends StatelessWidget {
                     fontSize: 30,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
+                    fontFamily: 'InstrumentSerif',
                   ),
                 ),
                 SizedBox(height: 10),
                 Text(
                   'Your style, yours. Sewa outfit untuk semalam!',
-                  style: TextStyle(fontSize: 15, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: Colors.white,
+                    fontFamily: 'Manrope',
+                    fontWeight: FontWeight(500),
+                  ),
                 ),
               ],
             ),
@@ -83,7 +90,7 @@ class LeftDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.dashboard_outlined),
-            title: const Text('Inspo'),
+            title: const Text('Inspo', style: TextStyle(fontFamily: 'Manrope')),
             onTap: () {
               Navigator.pushReplacement(
                 context,
@@ -93,7 +100,10 @@ class LeftDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.checkroom_outlined),
-            title: const Text('Catalog'),
+            title: const Text(
+              'Catalog',
+              style: TextStyle(fontFamily: 'Manrope'),
+            ),
             onTap: () {
               Navigator.pushReplacement(
                 context,
@@ -103,8 +113,13 @@ class LeftDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.shopping_cart_outlined),
-            title: const Text('Cart'),
-            onTap: () => _goTo(context, 'Cart'),
+            title: const Text('Cart', style: TextStyle(fontFamily: 'Manrope')),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => const CartScreen()),
+              );
+            },
           ),
           const Divider(),
           if (AuthService.isLoggedIn) ...[

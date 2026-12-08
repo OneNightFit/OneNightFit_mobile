@@ -1,13 +1,15 @@
 import 'dart:typed_data';
 
-import 'package:onenightfit_mobile/widgets/gradient_button.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:onenightfit_mobile/widgets/left_drawer.dart';
-import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
+import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/inspo/models/inspo_model.dart';
+import 'package:onenightfit_mobile/features/inspo/models/onf_product_model.dart';
 import 'package:onenightfit_mobile/features/inspo/services/inspo_services.dart';
+import 'package:onenightfit_mobile/features/inspo/widgets/product_picker_dialog.dart';
+import 'package:onenightfit_mobile/widgets/gradient_button.dart';
+import 'package:onenightfit_mobile/widgets/left_drawer.dart';
 
 class InspoFormPage extends StatefulWidget {
   final InspoPost? post;
@@ -26,6 +28,11 @@ class _InspoFormPageState extends State<InspoFormPage> {
   String _hashtags = "";
   final Set<String> _selectedCategories = {};
 
+  // Tag produk ONF (opsional, maks. 10)
+  final List<OnfProduct> _taggedProducts = [];
+  bool _productsTouched = false;
+  static const int _maxProducts = 10;
+
   bool get _isEdit => widget.post != null;
 
   @override
@@ -37,6 +44,7 @@ class _InspoFormPageState extends State<InspoFormPage> {
       _caption = p.caption;
       _hashtags = p.hashtags.join(', ');
       _selectedCategories.addAll(p.categories);
+      _taggedProducts.addAll(p.products);
     }
   }
 
@@ -74,6 +82,21 @@ class _InspoFormPageState extends State<InspoFormPage> {
     });
   }
 
+  Future<void> _pickProducts() async {
+    final result = await showProductPicker(
+      context,
+      selected: _taggedProducts,
+      maxSelected: _maxProducts,
+    );
+    if (result == null) return;
+    setState(() {
+      _taggedProducts
+        ..clear()
+        ..addAll(result);
+      _productsTouched = true;
+    });
+  }
+
   void _resetForm() {
     _formKey.currentState!.reset();
     setState(() {
@@ -81,6 +104,8 @@ class _InspoFormPageState extends State<InspoFormPage> {
       _caption = "";
       _hashtags = "";
       _selectedCategories.clear();
+      _taggedProducts.clear();
+      _productsTouched = false;
       _image = null;
       _imageBytes = null;
       _imageError = null;
@@ -88,11 +113,13 @@ class _InspoFormPageState extends State<InspoFormPage> {
   }
 
   Future<void> _submit() async {
-  final formValid = _formKey.currentState!.validate();
-  if (!_isEdit && _image == null && _imageError == null) {
-    setState(() => _imageError = 'Foto wajib diunggah.');
-  }
-  if (!formValid || (!_isEdit && _image == null) || _imageError != null) return;
+    final formValid = _formKey.currentState!.validate();
+    if (!_isEdit && _image == null && _imageError == null) {
+      setState(() => _imageError = 'Foto wajib diunggah.');
+    }
+    if (!formValid || (!_isEdit && _image == null) || _imageError != null) {
+      return;
+    }
 
     if (!AuthService.isLoggedIn) {
       ScaffoldMessenger.of(
@@ -102,65 +129,58 @@ class _InspoFormPageState extends State<InspoFormPage> {
     }
 
     try {
-      await InspoService().createPost(
-        title: _title,
-        caption: _caption,
-        hashtags: _hashtags,
-        categories: _selectedCategories.toList(),
-        image: _image!,
-      );
+      if (_isEdit) {
+        await InspoService().updatePost(
+          id: widget.post!.id,
+          title: _title,
+          caption: _caption,
+          hashtags: _hashtags,
+          categories: _selectedCategories.toList(),
+          image: _image,
+          productIds: _productsTouched
+              ? _taggedProducts.map((p) => p.id).toList()
+              : null,
+        );
+      } else {
+        await InspoService().createPost(
+          title: _title,
+          caption: _caption,
+          hashtags: _hashtags,
+          categories: _selectedCategories.toList(),
+          image: _image!,
+          productIds: _taggedProducts.map((p) => p.id).toList(),
+        );
+      }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
       return;
     }
 
-  try {
-    if (_isEdit) {
-      await InspoService().updatePost(
-        id: widget.post!.id,
-        title: _title,
-        caption: _caption,
-        hashtags: _hashtags,
-        categories: _selectedCategories.toList(),
-        image: _image,
-      );
-    } else {
-      await InspoService().createPost(
-        title: _title,
-        caption: _caption,
-        hashtags: _hashtags,
-        categories: _selectedCategories.toList(),
-        image: _image!,
-      );
-    }
-  } catch (e) {
     if (!mounted) return;
-    _resetForm();
+    await showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          _isEdit
+              ? 'Inspo berhasil diperbarui!'
+              : 'Inspo berhasil ditambahkan!',
+        ),
+        actions: [
+          TextButton(
+            child: const Text('OK'),
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted) return;
+    if (!_isEdit) {
+      _resetForm();
+    }
     Navigator.pop(context, true);
   }
-
-  if (!mounted) return;
-  await showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(_isEdit
-          ? 'Inspo berhasil diperbarui!'
-          : 'Inspo berhasil ditambahkan!'),
-      actions: [
-        TextButton(
-          child: const Text('OK'),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ],
-    ),
-  );
-
-  if (!mounted) return;
-  if (!_isEdit) _resetForm();
-  Navigator.pop(context, true);
-}
-
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +190,10 @@ class _InspoFormPageState extends State<InspoFormPage> {
       appBar: AppBar(
         title: Text(
           _isEdit ? 'Edit Inspo' : 'Upload Inspo',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         backgroundColor: colors.primary,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -309,25 +332,26 @@ class _InspoFormPageState extends State<InspoFormPage> {
                 child: Wrap(
                   spacing: 8,
                   children: _categories.map((c) {
+                    final selected = _selectedCategories.contains(c);
                     return FilterChip(
                       label: Text(
                         c,
                         style: TextStyle(
-                          color: _selectedCategories.contains(c)
+                          color: selected
                               ? AppColors.purple8
                               : AppColors.orange0,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      selected: _selectedCategories.contains(c),
+                      selected: selected,
                       showCheckmark: true,
                       checkmarkColor: AppColors.purple8,
                       backgroundColor: Colors.transparent,
                       selectedColor: AppColors.orange0,
                       side: const BorderSide(color: AppColors.purple2),
-                      onSelected: (selected) {
+                      onSelected: (value) {
                         setState(() {
-                          if (selected) {
+                          if (value) {
                             _selectedCategories.add(c);
                           } else {
                             _selectedCategories.remove(c);
@@ -358,15 +382,109 @@ class _InspoFormPageState extends State<InspoFormPage> {
                 ),
               ),
 
-              // Simpan
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: GradientButton(
-                    label: _isEdit ? 'Simpan Perubahan' : 'Save',
-                    onPressed: _submit,
+              // Tag Produk ONF
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                child: Text.rich(
+                  TextSpan(
+                    text: 'Tag Produk ONF ',
+                    style: Theme.of(context).textTheme.titleSmall,
+                    children: const [
+                      TextSpan(
+                        text: '(Optional, maks. 10)',
+                        style: TextStyle(
+                          color: AppColors.gray4,
+                          fontWeight: FontWeight.normal,
+                        ),
+                      ),
+                    ],
                   ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: _pickProducts,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.orange0,
+                          side: const BorderSide(color: AppColors.orange0),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        child: Text(
+                          _taggedProducts.isEmpty
+                              ? '+ Pilih dari katalog'
+                              : '+ Ubah pilihan (${_taggedProducts.length}/$_maxProducts)',
+                        ),
+                      ),
+                    ),
+                    if (_taggedProducts.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: _taggedProducts.map((p) {
+                            return Chip(
+                              label: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 180,
+                                ),
+                                child: Text(
+                                  p.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              deleteIconColor: AppColors.orange0,
+                              onDeleted: () {
+                                setState(() {
+                                  _taggedProducts.remove(p);
+                                  _productsTouched = true;
+                                });
+                              },
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+
+              // Batal & Posting
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.orange0,
+                        side: const BorderSide(color: AppColors.orange0),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: const Text('Batal'),
+                    ),
+                    const SizedBox(width: 12),
+                    GradientButton(
+                      label: _isEdit ? 'Simpan Perubahan' : 'Posting',
+                      onPressed: _submit,
+                    ),
+                  ],
                 ),
               ),
             ],
