@@ -11,13 +11,13 @@ class CartColors {
   static const cardBorder = Color(0xFF6A2A80);
   static const price = Color(0xFFF6C9A6);
   static const addDay = Color(0xFFFFBF99);
+  static const stepperText = Color(0xFF1C0820);
   static const sizeBadge = Color(0xFFB55FC4);
   static const delete = Color(0xFFB8383A);
   static const muted = Color(0xFFD9C8E0);
   static const warning = Color(0xFFFF8A8A);
   static const accentStart = Color(0xFFF4A261);
   static const accentEnd = Color(0xFFC77DCF);
-  static const stepperText = Color(0xFF1C0820);
   static const gradient = LinearGradient(colors: [accentStart, accentEnd]);
 }
 
@@ -71,7 +71,7 @@ class CartStoreHeader extends StatelessWidget {
   final bool enabled;
   final ValueChanged<bool> onChanged;
 
-  // Memilih semua item jika belum semuanya terpilih, lalu membatalkan jika sudah.
+  /// Memilih semua item jika belum semuanya terpilih, lalu membatalkan jika sudah.
   void _toggle() => onChanged(!store.allSelected);
 
   @override

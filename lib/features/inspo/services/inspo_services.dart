@@ -33,8 +33,9 @@ class InspoService {
       Uri.parse(ApiConfig.inspoLike(id)),
       headers: {'Authorization': 'Token ${AuthService.accessToken}'},
     );
-    if (res.statusCode != 200)
+    if (res.statusCode != 200) {
       throw Exception('Gagal like (${res.statusCode})');
+    }
     return jsonDecode(res.body) as Map<String, dynamic>;
   }
 
@@ -43,8 +44,9 @@ class InspoService {
       Uri.parse(ApiConfig.inspoBookmark(id)),
       headers: {'Authorization': 'Token ${AuthService.accessToken}'},
     );
-    if (res.statusCode != 200)
+    if (res.statusCode != 200) {
       throw Exception('Gagal simpan (${res.statusCode})');
+    }
     return (jsonDecode(res.body) as Map<String, dynamic>)['saved'] as bool;
   }
 

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/features/cart/models/cart_model.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 import 'package:onenightfit_mobile/features/cart/widgets/cart_widgets.dart';
-import 'package:onenightfit_mobile/widgets/left_drawer.dart';
 
 const Color _selectedFill = Color(0xFF7A1F8C);
 
