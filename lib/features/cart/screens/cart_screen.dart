@@ -3,6 +3,7 @@ import 'package:onenightfit_mobile/features/cart/models/cart_model.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 import 'package:onenightfit_mobile/features/cart/widgets/cart_widgets.dart';
 import 'package:onenightfit_mobile/widgets/left_drawer.dart';
+import 'package:onenightfit_mobile/features/cart/screens/checkout_screen.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -104,9 +105,13 @@ class _CartScreenState extends State<CartScreen> {
     });
   }
 
-  void _checkout() {
-    // Checkout dikerjakan di Milestone 4.
-    _showMessage('Checkout is not available yet.');
+  Future<void> _checkout() async {
+    final placed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (context) => const CheckoutScreen()),
+    );
+    if (placed == true) {
+      await _load();
+    }
   }
 
   @override
