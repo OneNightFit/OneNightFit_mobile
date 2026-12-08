@@ -70,7 +70,7 @@ Map<String, dynamic> _normalizeProductJson(
         ? categoryLabel(categoryCode)
         : displayCategory,
     'category': categoryCode,
-    'size': _asString(json['size_display'] ?? json['size']),
+    'size': _asString(json['size']),
     'price': _asDouble(json['price']),
     'average_rating': _asDouble(json['average_rating']),
     'rating_count': _asInt(json['rating_count']),

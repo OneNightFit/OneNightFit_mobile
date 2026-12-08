@@ -87,29 +87,13 @@ class _MyWishlistScreenState extends State<MyWishlistScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _openProduct(Product product) {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (context) => ProductDetailScreen(
-          category: product.category,
-          productName: product.name,
-          price: _formatPrice(product.price),
-          description: product.description,
-          rating: product.rating,
-          reviewCount: product.reviewCount,
-          imageUrl: product.imageUrl,
-        ),
+  Future<void> _openProduct(Product product) async {
+    final updated = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (context) => ProductDetailScreen(product: product),
       ),
     );
-  }
-
-  String _formatPrice(double price) {
-    final digits = price.toString();
-    final grouped = digits.replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (_) => '.',
-    );
-    return 'Rp$grouped';
+    if (updated == true && mounted) _loadWishlist();
   }
 
   String get _emptyMessage {
