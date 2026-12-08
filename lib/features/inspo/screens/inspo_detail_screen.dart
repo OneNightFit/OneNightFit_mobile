@@ -4,6 +4,7 @@ import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/features/inspo/models/inspo_model.dart';
 import 'package:onenightfit_mobile/features/inspo/services/inspo_services.dart';
 import 'package:onenightfit_mobile/features/inspo/widgets/inspo_card.dart';
+import 'package:onenightfit_mobile/screens/inspo_form.dart';
 import 'package:onenightfit_mobile/widgets/gradient_button.dart';
 
 class InspoDetailScreen extends StatefulWidget {
@@ -97,6 +98,47 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
     }
   }
 
+  Future<void> _onEdit() async {
+    final updated = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (context) => InspoFormPage(post: _post)),
+    );
+    if (updated == true && mounted) {
+      setState(() => _post = null); 
+      await _load();
+      _toast('Postingan diperbarui.');
+    }
+  }
+
+  Future<void> _onDelete() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Hapus postingan?'),
+        content: const Text('Postingan yang dihapus tidak bisa dikembalikan.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hapus', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+
+    try {
+      await _service.deletePost(widget.postId);
+      if (!mounted) return;
+      Navigator.pop(context, true); 
+    } catch (e) {
+      _toast('$e');
+    }
+  }
+
   Future<void> _onShare() async {
     final p = _post!;
     await Clipboard.setData(ClipboardData(text: '${p.title}\n${p.imageUrl}'));
@@ -175,15 +217,19 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
                     icon: const Icon(Icons.share_outlined),
                   ),
                   const Spacer(),
-                  GradientButton(
-                    label: _saved ? 'Saved' : 'Save',
-                    onPressed: _onSave,
-                  ),
+                  if (p.isOwner) ...[
+                    GradientButton(label: 'Edit', onPressed: _onEdit),
+                    const SizedBox(width: 8),
+                    GradientButton(label: 'Hapus', onPressed: _onDelete),
+                  ] else
+                    GradientButton(
+                      label: _saved ? 'Saved' : 'Save',
+                      onPressed: _onSave,
+                    ),
                 ],
               ),
               const SizedBox(height: 8),
 
-              // Author
               Row(
                 children: [
                   const Icon(Icons.person_outline, size: 18),
@@ -198,7 +244,6 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
               ),
               const SizedBox(height: 8),
 
-              // Judul
               Text(
                 p.title.isEmpty ? '(Tanpa judul)' : p.title,
                 style: Theme.of(context).textTheme.headlineSmall,
@@ -242,7 +287,6 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
                 ),
               ],
 
-              // Explore more
               if (_more.isNotEmpty) ...[
                 const SizedBox(height: 24),
                 Text(
@@ -260,16 +304,21 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
                     childAspectRatio: 0.75,
                   ),
                   itemCount: _more.length,
-                  itemBuilder: (context, i) => GestureDetector(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            InspoDetailScreen(postId: _more[i].id),
-                      ),
-                    ),
-                    child: InspoCard(post: _more[i]),
-                  ),
+                  itemBuilder: (context, i) {
+                    final id = _more[i].id;
+                    return GestureDetector(
+                      onTap: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => InspoDetailScreen(postId: id),
+                          ),
+                        );
+                        if (mounted) _load(); 
+                      },
+                      child: InspoCard(post: _more[i]),
+                    );
+                  },
                 ),
               ],
             ],
