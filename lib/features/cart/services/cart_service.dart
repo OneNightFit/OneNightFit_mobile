@@ -37,18 +37,26 @@ class CartService {
     return CartSummary.fromJson(_requireMap(body, 'cart'));
   }
 
-  Future<CartSummary> addItem(String productId, {int days = 1}) async {
+  Future<CartSummary> addItem(
+    String productId, {
+    required String size,
+    int days = 1,
+  }) async {
     final body = await _requestBody(
       () => _client.post(
         Uri.parse(ApiConfig.cartItems),
         headers: _headers(),
-        body: jsonEncode({'product_id': productId, 'days': days}),
+        body: jsonEncode({'product_id': productId, 'size': size, 'days': days}),
       ),
     );
     return CartSummary.fromJson(_requireMap(body, 'cart'));
   }
 
-  Future<CartSummary> updateItem(String productId, {int? days, bool? selected}) async {
+  Future<CartSummary> updateItem(
+    String productId, {
+    int? days,
+    bool? selected,
+  }) async {
     final payload = <String, dynamic>{};
     if (days != null) payload['days'] = days;
     if (selected != null) payload['selected'] = selected;
@@ -72,7 +80,10 @@ class CartService {
     return CartSummary.fromJson(_requireMap(body, 'cart'));
   }
 
-  Future<CartSummary> selectStore(String store, {required bool selected}) async {
+  Future<CartSummary> selectStore(
+    String store, {
+    required bool selected,
+  }) async {
     final body = await _requestBody(
       () => _client.post(
         Uri.parse(ApiConfig.cartSelectStore),
@@ -111,7 +122,8 @@ class CartService {
   ) async {
     final response = await _send(send);
     final body = _decode(response.body);
-    final success = response.statusCode >= 200 &&
+    final success =
+        response.statusCode >= 200 &&
         response.statusCode < 300 &&
         body['ok'] == true;
 
@@ -155,7 +167,8 @@ class CartService {
       return 'Sesi login habis, silakan login ulang.';
     }
     if (statusCode == 403) {
-      return (body['detail'] ?? 'Akses ke keranjang tidak diizinkan.').toString();
+      return (body['detail'] ?? 'Akses ke keranjang tidak diizinkan.')
+          .toString();
     }
 
     final errors = body['errors'];

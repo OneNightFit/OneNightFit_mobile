@@ -42,7 +42,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (_isAddingToCart) return;
     setState(() => _isAddingToCart = true);
     try {
-      await _cartService.addItem(widget.productId);
+      await _cartService.addItem(widget.productId, size: _selectedSize);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
