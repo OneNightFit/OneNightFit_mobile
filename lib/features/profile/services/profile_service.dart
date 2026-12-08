@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:onenightfit_mobile/core/config/api_config.dart';
-import 'package:onenightfit_mobile/features/auth/services/auth_service.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/features/profile/models/profile_model.dart';
 import 'package:onenightfit_mobile/features/profile/models/rental_model.dart';
 import 'package:onenightfit_mobile/features/profile/models/shop_report_model.dart';
@@ -78,6 +78,7 @@ class ProfileService {
 
     final data = jsonDecode(res.body) as Map<String, dynamic>;
     AuthService.accessToken = data['token'] as String;
+    AuthService.currentProfile = data['profile'] as Map<String, dynamic>;
     return UserProfile.fromJson(data['profile'] as Map<String, dynamic>);
   }
 
@@ -92,6 +93,7 @@ class ProfileService {
       }
     } finally {
       AuthService.accessToken = null;
+      AuthService.currentProfile = null;
     }
   }
 
