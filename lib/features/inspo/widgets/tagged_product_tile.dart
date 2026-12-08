@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onenightfit_mobile/catalog/models/product_model.dart';
 import 'package:onenightfit_mobile/catalog/screens/product_detail_screen.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/inspo/models/onf_product_model.dart';
@@ -9,19 +10,34 @@ class TaggedProductTile extends StatelessWidget {
 
   final OnfProduct product;
 
+  /// Mengubah "150000.00", "Rp 150.000", atau "$29.99" menjadi double.
+  double _parsePrice(String text) {
+    final raw = RegExp(r'\d[\d.,]*').stringMatch(text) ?? '';
+    final decimal = RegExp(r'[.,](\d{1,2})$').firstMatch(raw);
+    final whole = (decimal == null ? raw : raw.substring(0, decimal.start))
+        .replaceAll(RegExp(r'[.,]'), '');
+    return double.tryParse('$whole.${decimal?.group(1) ?? '0'}') ?? 0;
+  }
+
   void _openDetail(BuildContext context) {
+    final detail = Product(
+      id: product.id,
+      name: product.name,
+      seller: '', // tidak ada di OnfProduct
+      size: '', // tidak ada di OnfProduct
+      description: product.description,
+      category: categoryLabel(product.category),
+      categoryCode: product.category,
+      price: _parsePrice(product.price),
+      rating: product.rating,
+      reviewCount: product.reviewCount,
+      imageUrl: product.imageUrl,
+    );
+
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ProductDetailScreen(
-          category: product.category,
-          productName: product.name,
-          price: product.price,
-          description: product.description,
-          rating: product.rating,
-          reviewCount: product.reviewCount,
-          imageUrl: product.imageUrl.isEmpty ? null : product.imageUrl,
-        ),
+        builder: (context) => ProductDetailScreen(product: detail),
       ),
     );
   }
