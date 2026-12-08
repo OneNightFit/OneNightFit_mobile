@@ -52,7 +52,7 @@ class TaggedProductTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 child: product.imageUrl.isEmpty
                     ? placeholder
-                    :AppNetworkImage(product.imageUrl, width: 72, height: 72),
+                    : AppNetworkImage(product.imageUrl, width: 72, height: 72),
               ),
               const SizedBox(width: 12),
               Expanded(
