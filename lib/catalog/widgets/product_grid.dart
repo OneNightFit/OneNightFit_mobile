@@ -9,12 +9,14 @@ class ProductGrid extends StatelessWidget {
     required this.isFavorite,
     required this.onFavoriteTap,
     required this.onProductTap, // Tambahkan callback onProductTap
+    this.showFavoriteToggle = true,
   });
 
   final List<Product> products;
   final bool Function(Product product) isFavorite;
   final void Function(Product product) onFavoriteTap;
   final ValueChanged<Product> onProductTap; // Tambahkan callback onProductTap
+  final bool showFavoriteToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +37,7 @@ class ProductGrid extends StatelessWidget {
             isFavorite: isFavorite(product),
             onFavoriteTap: () => onFavoriteTap(product),
             onTap: onProductTap, // Teruskan callback onProductTap
+            showFavoriteToggle: showFavoriteToggle,
           );
         }, childCount: products.length),
       ),
