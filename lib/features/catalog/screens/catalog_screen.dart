@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:onenightfit_mobile/catalog/models/product_model.dart';
-import 'package:onenightfit_mobile/catalog/services/catalog_services.dart';
-import 'package:onenightfit_mobile/catalog/screens/product_detail_screen.dart';
-import 'package:onenightfit_mobile/catalog/widgets/product_grid.dart';
+import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/features/catalog/services/catalog_services.dart';
+import 'package:onenightfit_mobile/features/catalog/screens/product_detail_screen.dart';
+import 'package:onenightfit_mobile/features/catalog/screens/my_wishlist_screen.dart';
+import 'package:onenightfit_mobile/features/catalog/widgets/product_grid.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/widgets/left_drawer.dart';
 
 class CatalogScreen extends StatefulWidget {
@@ -16,9 +18,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
   final CatalogService _catalogService = CatalogService();
   List<Product> _products = <Product>[];
   final Set<String> _favoriteIds = <String>{};
+  final Set<String> _wishlistUpdatingIds = <String>{};
   String _selectedCategory = 'All';
   bool _isLoading = true;
   String? _error;
+
+  static const Color _bgColor = Color(0xFF0D000E);
+  static const Color _brandPurple = Color(0xFF4F0156);
+  static const Color _unselectedSizeBg = Color(0xFF700070);
+  static const Color _textPrimary = Color(0xFFFFFAFF);
+  static const Color _textSecondary = Color(0xFFE7DEE9);
 
   @override
   void initState() {
@@ -27,8 +36,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   List<Product> get _visibleProducts {
-    if (_selectedCategory == 'All') return _products;
-    return _products
+    final products = AuthService.isSeller
+        ? _products.where((product) => product.isOwner)
+        : _products;
+    if (_selectedCategory == 'All') return products.toList();
+    return products
         .where((product) => product.categoryCode == _selectedCategory)
         .toList();
   }
@@ -60,36 +72,62 @@ class _CatalogScreenState extends State<CatalogScreen> {
     }
   }
 
-  void _toggleFavorite(Product product) {
-    setState(() {
-      if (!_favoriteIds.add(product.id)) _favoriteIds.remove(product.id);
-    });
+  Future<void> _toggleFavorite(Product product) async {
+    if (!AuthService.isLoggedIn) {
+      _showMessage('anda harus login terlebih dahulu');
+      return;
+    }
+    if (AuthService.isSeller || _wishlistUpdatingIds.contains(product.id)) {
+      return;
+    }
+
+    final wasWishlisted = _favoriteIds.contains(product.id);
+    setState(() => _wishlistUpdatingIds.add(product.id));
+    try {
+      final isWishlisted = await _catalogService.toggleWishlist(
+        product.id,
+        currentlyWishlisted: wasWishlisted,
+      );
+      if (!mounted) return;
+      setState(() {
+        if (isWishlisted) {
+          _favoriteIds.add(product.id);
+        } else {
+          _favoriteIds.remove(product.id);
+        }
+      });
+      _showMessage(
+        isWishlisted
+            ? 'produk ditambahkan ke wishlist'
+            : 'produk dihapus dari wishlist',
+      );
+    } catch (_) {
+      if (mounted) _showMessage('wishlist gagal diperbarui');
+    } finally {
+      if (mounted) setState(() => _wishlistUpdatingIds.remove(product.id));
+    }
   }
 
-  void _openProduct(Product product) {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (context) => ProductDetailScreen(
-          productId: product.id,
-          category: product.category,
-          productName: product.name,
-          price: _formatPrice(product.price),
-          description: product.description,
-          rating: product.rating,
-          reviewCount: product.reviewCount,
-          imageUrl: product.imageUrl,
-        ),
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _openWishlist() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (context) => const MyWishlistScreen()),
+    );
+    if (mounted) _loadProducts();
+  }
+
+  Future<void> _openProduct(Product product) async {
+    final updated = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (context) => ProductDetailScreen(product: product),
       ),
     );
-  }
-
-  String _formatPrice(double price) {
-    final digits = price.toString();
-    final grouped = digits.replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (_) => '.',
-    );
-    return 'Rp$grouped';
+    if (updated == true && mounted) _loadProducts();
   }
 
   @override
@@ -97,22 +135,27 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final products = _visibleProducts;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF7FA),
+      backgroundColor: _bgColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFAF7FA),
+        backgroundColor: _brandPurple,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF321B38)),
+        iconTheme: const IconThemeData(color: _textPrimary),
         title: const Text(
           'OneNightFit',
           style: TextStyle(
-            color: Color(0xFF321B38),
+            color: _textPrimary,
             fontSize: 17,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.2,
           ),
         ),
         actions: [
+          IconButton(
+            onPressed: _openWishlist,
+            tooltip: 'My Wishlist',
+            icon: const Icon(Icons.star_outline_rounded),
+          ),
           IconButton(
             onPressed: _loadProducts,
             tooltip: 'Refresh catalog',
@@ -132,7 +175,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   const Text(
                     'Catalog',
                     style: TextStyle(
-                      color: Color(0xFF29162F),
+                      color: _textPrimary,
                       fontFamily: 'Georgia',
                       fontSize: 36,
                       height: 1.1,
@@ -142,7 +185,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   const SizedBox(height: 7),
                   const Text(
                     'Find your look for the night.',
-                    style: TextStyle(color: Color(0xFF807484), fontSize: 14),
+                    style: TextStyle(
+                      color: _textSecondary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      fontFamily: 'Manrope',
+                    ),
                   ),
                   const SizedBox(height: 23),
                   SizedBox(
@@ -253,6 +301,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               isFavorite: (product) => _favoriteIds.contains(product.id),
               onFavoriteTap: _toggleFavorite,
               onProductTap: _openProduct,
+              showFavoriteToggle: !AuthService.isSeller,
             ),
           ],
         ],

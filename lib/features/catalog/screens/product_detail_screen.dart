@@ -1,27 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/features/catalog/screens/product_form.dart';
+import 'package:onenightfit_mobile/features/catalog/services/catalog_services.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 
 class ProductDetailScreen extends StatefulWidget {
-  final String category;
-  final String productId;
-  final String productName;
-  final String price;
-  final String description;
-  final double rating;
-  final int reviewCount;
-  final String? imageUrl;
+  final Product product;
 
-  const ProductDetailScreen({
-    super.key,
-    required this.category,
-    required this.productId,
-    required this.productName,
-    required this.price,
-    required this.description,
-    required this.rating,
-    required this.reviewCount,
-    required this.imageUrl,
-  });
+  const ProductDetailScreen({super.key, required this.product});
 
   @override
   State<ProductDetailScreen> createState() => _ProductDetailScreenState();
@@ -29,27 +16,38 @@ class ProductDetailScreen extends StatefulWidget {
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final List<String> _sizes = ['S', 'M', 'L', 'XL'];
+  final CatalogService _catalogService = CatalogService();
+  late Product _product;
   String _selectedSize = 'M';
   final CartService _cartService = CartService();
   bool _isAddingToCart = false;
+  bool _isSavingProduct = false;
+  bool _isDeletingProduct = false;
 
   static const Color _bgColor = Color(0xFF0D000E);
   static const Color _brandPurple = Color(0xFF4F0156);
   static const Color _unselectedSizeBg = Color(0xFF700070);
   static const Color _textPrimary = Color(0xFFFFFAFF);
 
+  @override
+  void initState() {
+    super.initState();
+    _product = widget.product;
+    if (_sizes.contains(_product.size)) _selectedSize = _product.size;
+  }
+
   Future<void> _handleAddToCart() async {
     if (_isAddingToCart) return;
     setState(() => _isAddingToCart = true);
     try {
-      await _cartService.addItem(widget.productId, size: _selectedSize);
+      await _cartService.addItem(_product.id, size: _selectedSize);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: _brandPurple,
           behavior: SnackBarBehavior.floating,
           content: Text(
-            '${widget.productName} (Size $_selectedSize) added to cart',
+            '${_product.name} (Size $_selectedSize) added to cart',
             style: const TextStyle(
               color: _textPrimary,
               fontWeight: FontWeight.w500,
@@ -58,15 +56,72 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ),
       );
     } on CartException catch (error) {
-      if (mounted) _showCartMessage(error.message);
+      if (mounted) _showMessage(error.message);
     } catch (_) {
-      if (mounted) _showCartMessage('Something went wrong. Please try again.');
+      if (mounted) _showMessage('Something went wrong. Please try again.');
     } finally {
       if (mounted) setState(() => _isAddingToCart = false);
     }
   }
 
-  void _showCartMessage(String message) {
+  Future<void> _editProduct() async {
+    if (_isSavingProduct || _isDeletingProduct) return;
+
+    final updatedProduct = await Navigator.of(context).push<Product>(
+      MaterialPageRoute<Product>(
+        builder: (context) => ProductFormPage(initialProduct: _product),
+      ),
+    );
+    if (updatedProduct == null || !mounted) return;
+
+    setState(() => _isSavingProduct = true);
+    try {
+      final savedProduct = await _catalogService.editProduct(updatedProduct);
+      if (!mounted) return;
+      setState(() => _product = savedProduct);
+      Navigator.of(context).pop(true);
+    } catch (error) {
+      if (mounted) _showMessage('Could not update product. $error');
+    } finally {
+      if (mounted) setState(() => _isSavingProduct = false);
+    }
+  }
+
+  Future<void> _deleteProduct() async {
+    if (_isSavingProduct || _isDeletingProduct) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete product?'),
+        content: Text('“${_product.name}” will be removed from your catalog.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Delete product'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isDeletingProduct = true);
+    try {
+      await _catalogService.deleteProduct(_product.id);
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (error) {
+      if (mounted) _showMessage('Could not delete product. $error');
+    } finally {
+      if (mounted) setState(() => _isDeletingProduct = false);
+    }
+  }
+
+  void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
@@ -109,7 +164,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 children: [
                   // Category
                   Text(
-                    widget.category.toUpperCase(),
+                    _product.category.toUpperCase(),
                     style: const TextStyle(
                       color: Color(0xFFE4A4EB),
                       fontSize: 9,
@@ -121,7 +176,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
                   // Product Name
                   Text(
-                    widget.productName,
+                    _product.name,
                     style: const TextStyle(
                       color: Colors.white,
                       fontFamily: 'Georgia',
@@ -134,7 +189,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
                   // Price
                   Text(
-                    widget.price,
+                    _formatPrice(_product.price),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
@@ -145,7 +200,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
                   // Description
                   Text(
-                    widget.description,
+                    _product.description,
                     style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 14,
@@ -204,50 +259,93 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   const SizedBox(height: 22),
 
-                  // Bottom Row: Rating & Reviews + Add to Cart Button
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  // Rating & reviews
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Rating & Reviews
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      const Text(
+                        'RATING & REVIEWS',
+                        style: TextStyle(
+                          color: Colors.white60,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: 1.7,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
                         children: [
-                          const Text(
-                            'RATING & REVIEWS',
-                            style: TextStyle(
-                              color: Colors.white60,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              letterSpacing: 1.7,
-                            ),
+                          const Icon(
+                            Icons.star_rounded,
+                            color: Color(0xFFF1C97A),
+                            size: 17,
                           ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.star_rounded,
-                                color: Color(0xFFF1C97A),
-                                size: 17,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${widget.rating} (${widget.reviewCount} reviews)',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
+                          const SizedBox(width: 4),
+                          Text(
+                            '${_product.rating} (${_product.reviewCount} reviews)',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ],
                       ),
-
-                      // Add to Cart Button
-                      _buildAddToCartButton(),
                     ],
                   ),
+                  const SizedBox(height: 20),
+                  if (AuthService.isBuyer)
+                    SizedBox(
+                      width: double.infinity,
+                      child: _buildAddToCartButton(),
+                    ),
+                  if (AuthService.isSeller)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _isSavingProduct || _isDeletingProduct
+                                ? null
+                                : _editProduct,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: const BorderSide(color: Color(0xFFE7DEE9)),
+                              padding: const EdgeInsets.symmetric(vertical: 13),
+                            ),
+                            icon: const Icon(Icons.edit_outlined),
+                            label: const Text('Edit product'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: _isSavingProduct || _isDeletingProduct
+                                ? null
+                                : _deleteProduct,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.red.shade700,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 13),
+                            ),
+                            icon: _isDeletingProduct
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Icon(Icons.delete_outline_rounded),
+                            label: const Text('Delete product'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  if (_isSavingProduct) ...[
+                    const SizedBox(height: 14),
+                    const Center(child: CircularProgressIndicator()),
+                  ],
                 ],
               ),
             ),
@@ -260,12 +358,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   Widget _buildProductImage(BuildContext context) {
     final double imageHeight = MediaQuery.of(context).size.height * 0.45;
 
-    if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty) {
+    if (_product.imageUrl.isNotEmpty) {
       return SizedBox(
         width: double.infinity,
         height: imageHeight,
         child: Image.network(
-          widget.imageUrl!,
+          _product.imageUrl,
           fit: BoxFit.cover,
           errorBuilder: (_, _, _) => _checkerboardPlaceholder(imageHeight),
         ),
@@ -300,10 +398,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : const Text(
-              'Add to Cart',
+              'Add to cart',
               style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
             ),
     );
+  }
+
+  String _formatPrice(double price) {
+    final digits = price.toStringAsFixed(0);
+    final grouped = digits.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (_) => '.',
+    );
+    return 'Rp$grouped';
   }
 }
 
