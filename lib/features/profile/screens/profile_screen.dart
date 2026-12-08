@@ -9,6 +9,7 @@ import 'package:onenightfit_mobile/features/profile/screens/rentals_screen.dart'
 import 'package:onenightfit_mobile/features/profile/screens/shop_report_screen.dart';
 import 'package:onenightfit_mobile/features/profile/services/profile_service.dart';
 import 'package:onenightfit_mobile/widgets/left_drawer.dart';
+import 'package:onenightfit_mobile/features/profile/screens/my_post_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -245,6 +246,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         labelStyle: TextStyle(
                           color: AppColors.purple8,
                           fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ActionChip(
+                        label: const Text('My Post'),
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MyPostsScreen(),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
