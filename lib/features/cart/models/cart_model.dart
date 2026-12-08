@@ -6,8 +6,6 @@ int _toInt(Object? value, {int fallback = 0}) {
 
 String _toStr(Object? value) => value?.toString() ?? '';
 
-// ===== Keranjang =====
-
 class CartItem {
   const CartItem({
     required this.id,

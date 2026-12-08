@@ -28,67 +28,86 @@ class CartService {
       'Content-Type': 'application/json',
       if (token != null) 'Authorization': 'Token $token',
     };
-    // final token = AuthService.accessToken;
-    // if (token == null) {
-    //   throw const CartException('Silakan login terlebih dahulu.');
-    // }
-    // return {
-    //   'Content-Type': 'application/json',
-    //   'Authorization': 'Token $token',
-    // };
   }
 
-  Future<CartSummary> fetchCart() {
-    return _request(
+  Future<CartSummary> fetchCart() async {
+    final body = await _requestBody(
       () => _client.get(Uri.parse(ApiConfig.cart), headers: _headers()),
     );
+    return CartSummary.fromJson(_requireMap(body, 'cart'));
   }
 
-  Future<CartSummary> addItem({required String productId, int days = 1}) {
-    return _request(
-      () => _client.post(
-        Uri.parse(ApiConfig.cartItems),
-        headers: _headers(),
-        body: jsonEncode({'product_id': productId, 'days': days}),
-      ),
-    );
-  }
-
-  Future<CartSummary> updateItem(String productId, {int? days, bool? selected}) {
-    final body = <String, dynamic>{};
-    if (days != null) body['days'] = days;
-    if (selected != null) body['selected'] = selected;
-    return _request(
+  Future<CartSummary> updateItem(String productId, {int? days, bool? selected}) async {
+    final payload = <String, dynamic>{};
+    if (days != null) payload['days'] = days;
+    if (selected != null) payload['selected'] = selected;
+    final body = await _requestBody(
       () => _client.patch(
         Uri.parse(ApiConfig.cartItem(productId)),
         headers: _headers(),
-        body: jsonEncode(body),
+        body: jsonEncode(payload),
       ),
     );
+    return CartSummary.fromJson(_requireMap(body, 'cart'));
   }
 
-  Future<CartSummary> removeItem(String productId) {
-    return _request(
+  Future<CartSummary> removeItem(String productId) async {
+    final body = await _requestBody(
       () => _client.delete(
         Uri.parse(ApiConfig.cartItem(productId)),
         headers: _headers(),
       ),
     );
+    return CartSummary.fromJson(_requireMap(body, 'cart'));
   }
 
-  Future<CartSummary> selectStore(String store, {required bool selected}) {
-    return _request(
+  Future<CartSummary> selectStore(String store, {required bool selected}) async {
+    final body = await _requestBody(
       () => _client.post(
         Uri.parse(ApiConfig.cartSelectStore),
         headers: _headers(),
         body: jsonEncode({'store': store, 'selected': selected}),
       ),
     );
+    return CartSummary.fromJson(_requireMap(body, 'cart'));
   }
 
-  Future<CartSummary> _request(Future<http.Response> Function() send) async {
+  /// Data untuk layar checkout: item terpilih, profil, dan opsi yang tersedia.
+  Future<CheckoutSummary> fetchCheckout() async {
+    final body = await _requestBody(
+      () => _client.get(Uri.parse(ApiConfig.cartCheckout), headers: _headers()),
+    );
+    return CheckoutSummary.fromJson(_requireMap(body, 'checkout'));
+  }
+
+  /// Memproses checkout. [shipping] berisi slug toko -> 'pickup' atau 'delivery'.
+  Future<CheckoutResult> submitCheckout({
+    required Map<String, String> shipping,
+    required String payment,
+  }) async {
+    final body = await _requestBody(
+      () => _client.post(
+        Uri.parse(ApiConfig.cartCheckout),
+        headers: _headers(),
+        body: jsonEncode({'shipping': shipping, 'payment': payment}),
+      ),
+    );
+    return CheckoutResult.fromJson(body);
+  }
+
+  Future<Map<String, dynamic>> _requestBody(
+    Future<http.Response> Function() send,
+  ) async {
     final response = await _send(send);
-    return _parse(response);
+    final body = _decode(response.body);
+    final success = response.statusCode >= 200 &&
+        response.statusCode < 300 &&
+        body['ok'] == true;
+
+    if (!success) {
+      throw CartException(_errorMessage(response.statusCode, body));
+    }
+    return body;
   }
 
   Future<http.Response> _send(Future<http.Response> Function() send) async {
@@ -103,21 +122,12 @@ class CartService {
     }
   }
 
-  CartSummary _parse(http.Response response) {
-    final body = _decode(response.body);
-    final success = response.statusCode >= 200 &&
-        response.statusCode < 300 &&
-        body['ok'] == true;
-
-    if (!success) {
-      throw CartException(_errorMessage(response.statusCode, body));
-    }
-
-    final cart = body['cart'];
-    if (cart is! Map<String, dynamic>) {
+  Map<String, dynamic> _requireMap(Map<String, dynamic> body, String key) {
+    final value = body[key];
+    if (value is! Map<String, dynamic>) {
       throw const CartException('Respons server tidak sesuai.');
     }
-    return CartSummary.fromJson(cart);
+    return value;
   }
 
   Map<String, dynamic> _decode(String raw) {
@@ -135,6 +145,11 @@ class CartService {
     }
     if (statusCode == 403) {
       return (body['detail'] ?? 'Akses ke keranjang tidak diizinkan.').toString();
+    }
+
+    final errors = body['errors'];
+    if (errors is List && errors.isNotEmpty) {
+      return errors.first.toString();
     }
 
     final error = body['error'] ?? body['detail'];
