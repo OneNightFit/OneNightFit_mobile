@@ -49,3 +49,5 @@ app.*.map.json
 
 # Archive
 archive/*
+
+*.g.dart
