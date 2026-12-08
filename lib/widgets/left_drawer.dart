@@ -69,10 +69,7 @@ class LeftDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.dashboard_outlined),
-            title: const Text(
-              'Inspo',
-              style: TextStyle(fontFamily: 'Manrope'),
-            ),
+            title: const Text('Inspo', style: TextStyle(fontFamily: 'Manrope')),
             onTap: () {
               Navigator.pushReplacement(
                 context,
@@ -95,10 +92,7 @@ class LeftDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.shopping_cart_outlined),
-            title: const Text(
-              'Cart',
-              style: TextStyle(fontFamily: 'Manrope'),
-            ),
+            title: const Text('Cart', style: TextStyle(fontFamily: 'Manrope')),
             onTap: () => _goTo(context, 'Cart'),
           ),
           const Divider(),
