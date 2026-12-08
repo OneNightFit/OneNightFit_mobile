@@ -104,7 +104,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
       MaterialPageRoute(builder: (context) => InspoFormPage(post: _post)),
     );
     if (updated == true && mounted) {
-      setState(() => _post = null); 
+      setState(() => _post = null);
       await _load();
       _toast('Postingan diperbarui.');
     }
@@ -133,7 +133,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
     try {
       await _service.deletePost(widget.postId);
       if (!mounted) return;
-      Navigator.pop(context, true); 
+      Navigator.pop(context, true);
     } catch (e) {
       _toast('$e');
     }
@@ -314,7 +314,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
                             builder: (context) => InspoDetailScreen(postId: id),
                           ),
                         );
-                        if (mounted) _load(); 
+                        if (mounted) _load();
                       },
                       child: InspoCard(post: _more[i]),
                     );

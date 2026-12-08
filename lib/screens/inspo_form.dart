@@ -88,11 +88,12 @@ class _InspoFormPageState extends State<InspoFormPage> {
   }
 
   Future<void> _submit() async {
-  final formValid = _formKey.currentState!.validate();
-  if (!_isEdit && _image == null && _imageError == null) {
-    setState(() => _imageError = 'Foto wajib diunggah.');
-  }
-  if (!formValid || (!_isEdit && _image == null) || _imageError != null) return;
+    final formValid = _formKey.currentState!.validate();
+    if (!_isEdit && _image == null && _imageError == null) {
+      setState(() => _imageError = 'Foto wajib diunggah.');
+    }
+    if (!formValid || (!_isEdit && _image == null) || _imageError != null)
+      return;
 
     if (!AuthService.isLoggedIn) {
       ScaffoldMessenger.of(
@@ -115,52 +116,53 @@ class _InspoFormPageState extends State<InspoFormPage> {
       return;
     }
 
-  try {
-    if (_isEdit) {
-      await InspoService().updatePost(
-        id: widget.post!.id,
-        title: _title,
-        caption: _caption,
-        hashtags: _hashtags,
-        categories: _selectedCategories.toList(),
-        image: _image,
-      );
-    } else {
-      await InspoService().createPost(
-        title: _title,
-        caption: _caption,
-        hashtags: _hashtags,
-        categories: _selectedCategories.toList(),
-        image: _image!,
-      );
+    try {
+      if (_isEdit) {
+        await InspoService().updatePost(
+          id: widget.post!.id,
+          title: _title,
+          caption: _caption,
+          hashtags: _hashtags,
+          categories: _selectedCategories.toList(),
+          image: _image,
+        );
+      } else {
+        await InspoService().createPost(
+          title: _title,
+          caption: _caption,
+          hashtags: _hashtags,
+          categories: _selectedCategories.toList(),
+          image: _image!,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      _resetForm();
+      Navigator.pop(context, true);
     }
-  } catch (e) {
+
     if (!mounted) return;
-    _resetForm();
+    await showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          _isEdit
+              ? 'Inspo berhasil diperbarui!'
+              : 'Inspo berhasil ditambahkan!',
+        ),
+        actions: [
+          TextButton(
+            child: const Text('OK'),
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted) return;
+    if (!_isEdit) _resetForm();
     Navigator.pop(context, true);
   }
-
-  if (!mounted) return;
-  await showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(_isEdit
-          ? 'Inspo berhasil diperbarui!'
-          : 'Inspo berhasil ditambahkan!'),
-      actions: [
-        TextButton(
-          child: const Text('OK'),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ],
-    ),
-  );
-
-  if (!mounted) return;
-  if (!_isEdit) _resetForm();
-  Navigator.pop(context, true);
-}
-
 
   @override
   Widget build(BuildContext context) {
