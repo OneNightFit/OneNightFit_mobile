@@ -7,6 +7,7 @@ import 'package:onenightfit_mobile/features/inspo/widgets/inspo_card.dart';
 import 'package:onenightfit_mobile/screens/inspo_form.dart';
 import 'package:onenightfit_mobile/widgets/gradient_button.dart';
 import 'package:onenightfit_mobile/features/inspo/widgets/comment_sheet.dart';
+import 'package:onenightfit_mobile/features/inspo/widgets/tagged_product_tile.dart';
 
 class InspoDetailScreen extends StatefulWidget {
   final int postId;
@@ -170,8 +171,6 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
   }
 
   Widget _buildContent(InspoPost p) {
-    final colors = Theme.of(context).colorScheme;
-
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 600),
@@ -270,19 +269,19 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
                       .toList(),
                 ),
               ],
-              if (p.hashtags.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: p.hashtags
-                      .map(
-                        (t) => Text(
-                          '#$t',
-                          style: TextStyle(color: colors.secondary),
-                        ),
-                      )
-                      .toList(),
+
+              if (p.products.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                Text(
+                  'Produk di outfit ini',
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
+                const SizedBox(height: 12),
+                for (final prod in p.products)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: TaggedProductTile(product: prod),
+                  ),
               ],
 
               if (_more.isNotEmpty) ...[
