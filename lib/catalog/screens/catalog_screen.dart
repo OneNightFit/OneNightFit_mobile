@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/catalog/services/catalog_services.dart';
 import 'package:onenightfit_mobile/catalog/screens/product_detail_screen.dart';
-import 'package:onenightfit_mobile/catalog/screens/product_form.dart';
 import 'package:onenightfit_mobile/catalog/widgets/product_grid.dart';
 import 'package:onenightfit_mobile/widgets/left_drawer.dart';
 
@@ -13,26 +13,50 @@ class CatalogScreen extends StatefulWidget {
 }
 
 class _CatalogScreenState extends State<CatalogScreen> {
-  final List<Product> _products = List<Product>.of(sampleProducts);
+  final CatalogService _catalogService = CatalogService();
+  List<Product> _products = <Product>[];
   final Set<String> _favoriteIds = <String>{};
   String _selectedCategory = 'All';
+  bool _isLoading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProducts();
+  }
 
   List<Product> get _visibleProducts {
     if (_selectedCategory == 'All') return _products;
     return _products
-        .where((product) => product.category == _selectedCategory)
+        .where((product) => product.categoryCode == _selectedCategory)
         .toList();
   }
 
-  Future<void> _addProduct() async {
-    final product = await Navigator.of(context).push<Product>(
-      MaterialPageRoute(builder: (context) => const ProductFormPage()),
-    );
-    if (product != null && mounted) {
+  Future<void> _loadProducts() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final products = await _catalogService.fetchProducts();
+      if (!mounted) return;
       setState(() {
-        _products.insert(0, product);
-        _selectedCategory = 'All';
+        _products = products;
+        _favoriteIds
+          ..clear()
+          ..addAll(
+            products
+                .where((product) => product.isWishlisted)
+                .map((product) => product.id),
+          );
       });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -51,14 +75,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
           price: _formatPrice(product.price),
           description: product.description,
           rating: product.rating,
-          reviewCount: 0,
+          reviewCount: product.reviewCount,
           imageUrl: product.imageUrl,
         ),
       ),
     );
   }
 
-  String _formatPrice(int price) {
+  String _formatPrice(double price) {
     final digits = price.toString();
     final grouped = digits.replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+(?!\d))'),
@@ -87,23 +111,15 @@ class _CatalogScreenState extends State<CatalogScreen> {
             letterSpacing: 0.2,
           ),
         ),
+        actions: [
+          IconButton(
+            onPressed: _loadProducts,
+            tooltip: 'Refresh catalog',
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
       ),
       drawer: const LeftDrawer(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(right: 4, bottom: 4),
-        child: FloatingActionButton.extended(
-          onPressed: _addProduct,
-          backgroundColor: const Color(0xFF4A2852),
-          foregroundColor: Colors.white,
-          elevation: 5,
-          icon: const Icon(Icons.add_rounded),
-          label: const Text(
-            'Add Product',
-            style: TextStyle(fontWeight: FontWeight.w700),
-          ),
-        ),
-      ),
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
@@ -139,7 +155,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         final category = productCategories[index];
                         final isSelected = category == _selectedCategory;
                         return ChoiceChip(
-                          label: Text(category),
+                          label: Text(categoryLabel(category)),
                           selected: isSelected,
                           showCheckmark: false,
                           materialTapTargetSize:
@@ -197,27 +213,83 @@ class _CatalogScreenState extends State<CatalogScreen> {
               ),
             ),
           ),
-          if (products.isEmpty)
+          if (_isLoading && products.isEmpty)
             const SliverFillRemaining(
               hasScrollBody: false,
-              child: Center(
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_error != null && products.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: _CatalogMessage(
+                message: 'Could not load products.\n$_error',
+                actionLabel: 'Try again',
+                onAction: _loadProducts,
+              ),
+            )
+          else if (products.isEmpty)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: _CatalogMessage(message: 'No products found.'),
+            )
+          else ...[
+            if (_isLoading)
+              const SliverToBoxAdapter(
+                child: LinearProgressIndicator(minHeight: 2),
+              ),
+            if (_error != null)
+              SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.only(bottom: 100),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Text(
-                    'No pieces in this category yet.',
-                    style: TextStyle(color: Color(0xFF807484)),
+                    'Refresh failed: $_error',
+                    style: const TextStyle(color: Color(0xFF807484)),
                   ),
                 ),
               ),
-            )
-          else
             ProductGrid(
               products: products,
               isFavorite: (product) => _favoriteIds.contains(product.id),
               onFavoriteTap: _toggleFavorite,
               onProductTap: _openProduct,
             ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+class _CatalogMessage extends StatelessWidget {
+  const _CatalogMessage({
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 100),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Color(0xFF807484)),
+            ),
+            if (actionLabel != null) ...[
+              const SizedBox(height: 12),
+              TextButton(onPressed: onAction, child: Text(actionLabel!)),
+            ],
+          ],
+        ),
       ),
     );
   }

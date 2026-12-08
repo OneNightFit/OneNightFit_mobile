@@ -170,7 +170,7 @@ class ProductCard extends StatelessWidget {
     );
   }
 
-  String _formatPrice(int price) {
+  String _formatPrice(double price) {
     if (price >= 1000) return 'Rp${(price / 1000).round()}k';
     return 'Rp$price';
   }
