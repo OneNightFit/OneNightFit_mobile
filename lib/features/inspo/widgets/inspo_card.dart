@@ -35,13 +35,15 @@ class InspoCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  post.title.isEmpty ? '(Tanpa judul)' : post.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 4),
+                if (post.title.trim().isNotEmpty) ...[
+                  Text(
+                    post.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                ],
                 Row(
                   children: [
                     Expanded(
@@ -58,8 +60,10 @@ class InspoCard extends StatelessWidget {
                       color: Colors.red,
                     ),
                     const SizedBox(width: 2),
-                    Text('${post.likeCount}',
-                        style: const TextStyle(fontSize: 12)),
+                    Text(
+                      '${post.likeCount}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
                   ],
                 ),
               ],

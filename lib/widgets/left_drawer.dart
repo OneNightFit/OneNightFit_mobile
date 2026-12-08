@@ -34,12 +34,18 @@ class LeftDrawer extends StatelessWidget {
                     fontSize: 30,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
+                    fontFamily: 'InstrumentSerif',
                   ),
                 ),
                 SizedBox(height: 10),
                 Text(
                   'Your style, yours. Sewa outfit untuk semalam!',
-                  style: TextStyle(fontSize: 15, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: Colors.white,
+                    fontFamily: 'Manrope',
+                    fontWeight: FontWeight(500),
+                  ),
                 ),
               ],
             ),
@@ -56,12 +62,15 @@ class LeftDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.person_outline),
-            title: const Text('Profile'),
+            title: const Text(
+              'Profile',
+              style: TextStyle(fontFamily: 'Manrope'),
+            ),
             onTap: () => _goTo(context, 'Profile'),
           ),
           ListTile(
             leading: const Icon(Icons.dashboard_outlined),
-            title: const Text('Inspo'),
+            title: const Text('Inspo', style: TextStyle(fontFamily: 'Manrope')),
             onTap: () {
               Navigator.pushReplacement(
                 context,
@@ -71,7 +80,10 @@ class LeftDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.checkroom_outlined),
-            title: const Text('Catalog'),
+            title: const Text(
+              'Catalog',
+              style: TextStyle(fontFamily: 'Manrope'),
+            ),
             onTap: () {
               Navigator.pushReplacement(
                 context,
@@ -81,6 +93,8 @@ class LeftDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.shopping_cart_outlined),
+            title: const Text('Cart', style: TextStyle(fontFamily: 'Manrope')),
+            onTap: () => _goTo(context, 'Cart'),
             title: const Text('Cart'),
             onTap: () {
               Navigator.pushReplacement(

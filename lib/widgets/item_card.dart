@@ -25,15 +25,15 @@ class ItemCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: () {
-            if (item.name != "Catalog") {
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text("Kamu telah menekan tombol ${item.name}!"),
-                  ),
-                );
-            }
+          if (item.name != "Catalog") {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text("Kamu telah menekan tombol ${item.name}!"),
+                ),
+              );
+          }
 
           if (item.name == "Inspo") {
             Navigator.push(

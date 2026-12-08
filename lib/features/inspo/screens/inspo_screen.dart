@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:onenightfit_mobile/catalog/screens/catalog_screen.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/inspo/models/inspo_model.dart';
+import 'package:onenightfit_mobile/features/inspo/screens/bookmarks_screen.dart';
 import 'package:onenightfit_mobile/features/inspo/screens/inspo_detail_screen.dart';
 import 'package:onenightfit_mobile/features/inspo/services/inspo_services.dart';
 import 'package:onenightfit_mobile/features/inspo/widgets/inspo_card.dart';
 import 'package:onenightfit_mobile/screens/inspo_form.dart';
+import 'package:onenightfit_mobile/widgets/gradient_button.dart';
 import 'package:onenightfit_mobile/widgets/left_drawer.dart';
 
 class InspoScreen extends StatefulWidget {
@@ -15,14 +20,30 @@ class InspoScreen extends StatefulWidget {
 }
 
 class _InspoScreenState extends State<InspoScreen> {
+  static const _bannerPostId = 28;
+  static const _bannerLabel = 'NEW ARRIVAL';
+  static const _bannerTitle = 'Gold Satin Dress';
+  static const _bannerDesc =
+      'Tampil standout semalam tanpa perlu beli. Sewa outfit pilihan ONF '
+      'untuk pesta, acara spesial, atau sekadar hangout. Semua sudah dicuci '
+      'bersih, siap pakai, dan tinggal dikembalikan besok.';
+
+  static const _fixedFilters = ['Terbaru', 'Terpopuler'];
+
   final _service = InspoService();
   final _searchCtrl = TextEditingController();
-  late Future<List<InspoPost>> _future;
+
+  List<InspoPost> _posts = [];
+  bool _loading = true;
+  Object? _error;
+  String _filter = 'Terbaru';
+  String? _bannerUrl;
 
   @override
   void initState() {
     super.initState();
-    _future = _service.fetchPosts();
+    _load();
+    _loadBanner();
   }
 
   @override
@@ -31,9 +52,118 @@ class _InspoScreenState extends State<InspoScreen> {
     super.dispose();
   }
 
+  Future<void> _load({bool showSpinner = true}) async {
+    if (showSpinner) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
+    try {
+      final data = await _service.fetchPosts(q: _searchCtrl.text);
+      if (!mounted) return;
+      setState(() {
+        _posts = data;
+        _loading = false;
+        _error = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _loadBanner() async {
+    try {
+      final post = await _service.fetchPost(_bannerPostId);
+      if (!mounted) return;
+      setState(() => _bannerUrl = post.imageUrl);
+    } catch (e) {
+      debugPrint('Banner gagal dimuat: $e');
+    }
+  }
+
   Future<void> _refresh() async {
-    setState(() => _future = _service.fetchPosts(q: _searchCtrl.text));
-    await _future;
+    await Future.wait([_load(showSpinner: false), _loadBanner()]);
+  }
+
+  List<String> get _filters {
+    final seen = <String>{};
+    final result = <String>[];
+    for (final p in _posts) {
+      final names = [...p.categories, if (p.category.isNotEmpty) p.category];
+      for (final n in names) {
+        final name = n.trim();
+        if (name.isNotEmpty && seen.add(name.toLowerCase())) {
+          result.add(name);
+        }
+      }
+    }
+    return [..._fixedFilters, ...result];
+  }
+
+  String get _activeFilter {
+    final exists = _filters.any(
+      (f) => f.toLowerCase() == _filter.toLowerCase(),
+    );
+    return exists ? _filter : 'Terbaru';
+  }
+
+  List<InspoPost> get _visible {
+    final active = _activeFilter;
+    final list = [..._posts];
+    if (active == 'Terbaru') {
+      list.sort((a, b) => b.id.compareTo(a.id));
+      return list;
+    }
+    if (active == 'Terpopuler') {
+      list.sort((a, b) {
+        final byLike = b.likeCount.compareTo(a.likeCount);
+        return byLike != 0 ? byLike : b.id.compareTo(a.id);
+      });
+      return list;
+    }
+    final f = active.toLowerCase();
+    return list
+        .where(
+          (p) =>
+              p.category.trim().toLowerCase() == f ||
+              p.categories.any((c) => c.trim().toLowerCase() == f),
+        )
+        .toList();
+  }
+
+  String _greeting() {
+    final h = DateTime.now().hour;
+    if (h < 12) return 'Good Morning';
+    if (h < 17) return 'Good Afternoon';
+    return 'Good Evening';
+  }
+
+  void _openBookmarks() {
+    if (!AuthService.isLoggedIn) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Kamu harus login dulu.')));
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const BookmarksScreen()),
+    );
+  }
+
+  Future<void> _openPostDetail(int id) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => InspoDetailScreen(postId: id)),
+    );
+    if (mounted) {
+      _refresh();
+    }
   }
 
   @override
@@ -50,103 +180,293 @@ class _InspoScreenState extends State<InspoScreen> {
             context,
             MaterialPageRoute(builder: (context) => const InspoFormPage()),
           );
-          if (added == true) _refresh();
+          if (added == true) {
+            _refresh();
+          }
         },
         icon: const Icon(Icons.add),
         label: const Text('Upload'),
       ),
-      body: Column(
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverToBoxAdapter(child: _buildHeader()),
+            SliverToBoxAdapter(child: _buildBanner()),
+            SliverToBoxAdapter(child: _buildCategories()),
+            ..._buildPosts(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-            child: TextField(
-              controller: _searchCtrl,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _refresh(),
-              style: const TextStyle(color: AppColors.purple8),
-              decoration: InputDecoration(
-                hintText: 'Search styles, brands...',
-                hintStyle: const TextStyle(color: AppColors.gray4),
-                filled: true,
-                fillColor: AppColors.orange0,
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide.none,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide.none,
-                ),
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.search, color: AppColors.purple8),
-                  onPressed: _refresh,
-                ),
-              ),
+          Text(
+            _greeting(),
+            style: GoogleFonts.manrope(
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+              color: AppColors.orange0,
             ),
           ),
-          Expanded(
-            child: FutureBuilder<List<InspoPost>>(
-              future: _future,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text('${snapshot.error}', textAlign: TextAlign.center),
-                        const SizedBox(height: 8),
-                        TextButton(
-                          onPressed: _refresh,
-                          child: const Text('Coba lagi'),
-                        ),
-                      ],
+          Text(
+            'Your Style, Yours',
+            style: GoogleFonts.instrumentSerif(
+              fontSize: 40,
+              fontStyle: FontStyle.italic,
+              color: AppColors.orange0,
+              height: 1.15,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _searchCtrl,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => _load(),
+                  style: const TextStyle(color: AppColors.purple8),
+                  decoration: InputDecoration(
+                    hintText: 'Search styles, brands....',
+                    hintStyle: const TextStyle(color: AppColors.gray4),
+                    filled: true,
+                    fillColor: AppColors.orange0,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
                     ),
-                  );
-                }
-                final posts = snapshot.data ?? [];
-                if (posts.isEmpty) {
-                  return const Center(child: Text('Tidak ada inspo ditemukan.'));
-                }
-                return RefreshIndicator(
-                  onRefresh: _refresh,
-                  child: GridView.builder(
-                    padding: const EdgeInsets.all(8),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 8,
-                      childAspectRatio: 0.75,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(28),
+                      borderSide: BorderSide.none,
                     ),
-                    itemCount: posts.length,
-                    itemBuilder: (context, i) => GestureDetector(
-                      onTap: () async {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                InspoDetailScreen(postId: posts[i].id),
-                          ),
-                        );
-                        if (mounted) _refresh();
-                      },
-                      child: InspoCard(post: posts[i]),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(28),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(28),
+                      borderSide: BorderSide.none,
+                    ),
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.search, color: AppColors.purple8),
+                      onPressed: () => _load(),
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton.outlined(
+                tooltip: 'Bookmarks',
+                icon: const Icon(Icons.bookmark_border),
+                style: IconButton.styleFrom(
+                  foregroundColor: AppColors.orange0,
+                  side: const BorderSide(color: AppColors.orange0),
+                ),
+                onPressed: _openBookmarks,
+              ),
+            ],
           ),
         ],
       ),
     );
+  }
+
+  Widget _buildBanner() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.purple8,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.orange0, width: 0.8),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _bannerLabel,
+                    style: GoogleFonts.manrope(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.orange1,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _bannerTitle,
+                    style: GoogleFonts.instrumentSerif(
+                      fontSize: 24,
+                      color: AppColors.orange3,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _bannerDesc,
+                    style: GoogleFonts.manrope(
+                      fontSize: 12,
+                      height: 1.5,
+                      color: AppColors.orange1,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  GradientButton(
+                    label: 'Shell it now',
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const CatalogScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: SizedBox(width: 96, height: 170, child: _bannerImage()),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _bannerImage() {
+    final placeholder = Container(
+      color: AppColors.purple7,
+      child: const Center(child: Icon(Icons.checkroom, size: 36)),
+    );
+    final url = _bannerUrl;
+    if (url == null || url.isEmpty) return placeholder;
+    return Image.network(
+      url,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stack) => placeholder,
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) return child;
+        return placeholder;
+      },
+    );
+  }
+
+  Widget _buildCategories() {
+    final active = _activeFilter;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Categories',
+            style: GoogleFonts.instrumentSerif(
+              fontSize: 26,
+              color: AppColors.orange0,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _filters.map((f) {
+              final selected = f.toLowerCase() == active.toLowerCase();
+              return ChoiceChip(
+                label: Text(f),
+                selected: selected,
+                showCheckmark: false,
+                selectedColor: AppColors.purple0,
+                labelStyle: TextStyle(
+                  color: selected ? AppColors.purple8 : AppColors.orange0,
+                  fontWeight: FontWeight.w600,
+                ),
+                onSelected: (_) => setState(() => _filter = f),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildPosts() {
+    if (_loading) {
+      return const [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        ),
+      ];
+    }
+
+    if (_error != null) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('$_error', textAlign: TextAlign.center),
+                const SizedBox(height: 8),
+                TextButton(onPressed: _load, child: const Text('Coba lagi')),
+              ],
+            ),
+          ),
+        ),
+      ];
+    }
+
+    final items = _visible;
+    if (items.isEmpty) {
+      return const [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(child: Text('Tidak ada inspo ditemukan.')),
+          ),
+        ),
+      ];
+    }
+
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 96),
+        sliver: SliverGrid(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 0.65,
+          ),
+          delegate: SliverChildBuilderDelegate(
+            (context, i) => GestureDetector(
+              onTap: () => _openPostDetail(items[i].id),
+              child: InspoCard(post: items[i]),
+            ),
+            childCount: items.length,
+          ),
+        ),
+      ),
+    ];
   }
 }

@@ -6,6 +6,8 @@ import 'package:onenightfit_mobile/features/inspo/services/inspo_services.dart';
 import 'package:onenightfit_mobile/features/inspo/widgets/inspo_card.dart';
 import 'package:onenightfit_mobile/screens/inspo_form.dart';
 import 'package:onenightfit_mobile/widgets/gradient_button.dart';
+import 'package:onenightfit_mobile/features/inspo/widgets/comment_sheet.dart';
+import 'package:onenightfit_mobile/features/inspo/widgets/tagged_product_tile.dart';
 
 class InspoDetailScreen extends StatefulWidget {
   final int postId;
@@ -22,6 +24,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
   InspoPost? _post;
   Object? _error;
   List<InspoPost> _more = [];
+  final List<Comment> _comments = dummyComments();
 
   bool _liked = false;
   int _likeCount = 0;
@@ -104,7 +107,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
       MaterialPageRoute(builder: (context) => InspoFormPage(post: _post)),
     );
     if (updated == true && mounted) {
-      setState(() => _post = null); 
+      setState(() => _post = null);
       await _load();
       _toast('Postingan diperbarui.');
     }
@@ -133,7 +136,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
     try {
       await _service.deletePost(widget.postId);
       if (!mounted) return;
-      Navigator.pop(context, true); 
+      Navigator.pop(context, true);
     } catch (e) {
       _toast('$e');
     }
@@ -141,20 +144,15 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
 
   Future<void> _onShare() async {
     final p = _post!;
-    await Clipboard.setData(
-      ClipboardData(text: '${p.title}\n${p.imageUrl}'),
-    );
+    await Clipboard.setData(ClipboardData(text: '${p.title}\n${p.imageUrl}'));
     _toast('Tautan disalin.');
   }
 
-  void _onComment() {
-    showModalBottomSheet(
-      context: context,
-      builder: (context) => const SizedBox(
-        height: 160,
-        child: Center(child: Text('Komentar segera hadir.')),
-      ),
-    );
+  Future<void> _onComment() async {
+    await showCommentSheet(context, _comments);
+    if (mounted) {
+      setState(() {}); // refresh jumlah komentar
+    }
   }
 
   @override
@@ -167,14 +165,12 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
       body: _error != null
           ? Center(child: Text('$_error'))
           : _post == null
-              ? const Center(child: CircularProgressIndicator())
-              : _buildContent(_post!),
+          ? const Center(child: CircularProgressIndicator())
+          : _buildContent(_post!),
     );
   }
 
   Widget _buildContent(InspoPost p) {
-    final colors = Theme.of(context).colorScheme;
-
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 600),
@@ -183,7 +179,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // === Gambar ===
+              // Gambar
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: Image.network(
@@ -214,6 +210,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
                     onPressed: _onComment,
                     icon: const Icon(Icons.mode_comment_outlined),
                   ),
+                  Text('${countComments(_comments)}'),
                   IconButton(
                     onPressed: _onShare,
                     icon: const Icon(Icons.share_outlined),
@@ -246,10 +243,8 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
               ),
               const SizedBox(height: 8),
 
-              Text(
-                p.title.isEmpty ? '(Tanpa judul)' : p.title,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
+              if (p.title.trim().isNotEmpty)
+                Text(p.title, style: Theme.of(context).textTheme.headlineSmall),
 
               if (p.price != null) ...[
                 const SizedBox(height: 4),
@@ -269,23 +264,24 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
-                  children:
-                      p.categories.map((c) => Chip(label: Text(c))).toList(),
-                ),
-              ],
-              if (p.hashtags.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: p.hashtags
-                      .map(
-                        (t) => Text(
-                          '#$t',
-                          style: TextStyle(color: colors.secondary),
-                        ),
-                      )
+                  children: p.categories
+                      .map((c) => Chip(label: Text(c)))
                       .toList(),
                 ),
+              ],
+
+              if (p.products.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                Text(
+                  'Produk di outfit ini',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 12),
+                for (final prod in p.products)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: TaggedProductTile(product: prod),
+                  ),
               ],
 
               if (_more.isNotEmpty) ...[
@@ -298,8 +294,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     crossAxisSpacing: 8,
                     mainAxisSpacing: 8,
@@ -316,7 +311,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
                             builder: (context) => InspoDetailScreen(postId: id),
                           ),
                         );
-                        if (mounted) _load(); 
+                        if (mounted) _load();
                       },
                       child: InspoCard(post: _more[i]),
                     );

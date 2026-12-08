@@ -7,20 +7,20 @@ class AppColors {
   static const purple2 = Color(0xFFCA6FD2);
   static const purple3 = Color(0xFFB34BBC);
   static const purple4 = Color(0xFF9B26A5);
-  static const purple5 = Color(0xFFA10EAF); 
+  static const purple5 = Color(0xFFA10EAF);
   static const purple6 = Color(0xFF6A0172);
   static const purple7 = Color(0xFF4F0156);
-  static const purple8 = Color(0xFF350039); 
+  static const purple8 = Color(0xFF350039);
   static const purple9 = Color(0xFF1A001D);
 
   // Oren
-  static const orange0 = Color(0xFFFFF7F2); 
+  static const orange0 = Color(0xFFFFF7F2);
   static const orange1 = Color(0xFFFFDFCC);
   static const orange3 = Color(0xFFFE9E66);
   static const orange4 = Color(0xFFFE7E33);
   static const orange5 = Color(0xFFFE5E00);
   static const orange9 = Color(0xFF331300);
-  static const orange95 = Color(0xFF190900); 
+  static const orange95 = Color(0xFF190900);
 
   // Gray
   static const gray0 = Color(0xFFFFFFFF);
@@ -29,7 +29,7 @@ class AppColors {
   static const gray8 = Color(0xFF333333);
   static const gray9 = Color(0xFF1A1A1A);
 
-  // Gradien tombol 
+  // Gradien tombol
   static const buttonGradient = LinearGradient(
     colors: [purple2, orange4],
     begin: Alignment.centerLeft,
@@ -39,17 +39,18 @@ class AppColors {
 
 class AppTheme {
   static ThemeData get dark {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.purple8,
-      brightness: Brightness.dark,
-    ).copyWith(
-      primary: AppColors.purple8,
-      onPrimary: Colors.white,
-      secondary: AppColors.purple5,
-      onSecondary: Colors.white,
-      surface: AppColors.orange95,
-      onSurface: AppColors.orange0,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.purple8,
+          brightness: Brightness.dark,
+        ).copyWith(
+          primary: AppColors.purple8,
+          onPrimary: Colors.white,
+          secondary: AppColors.purple5,
+          onSecondary: Colors.white,
+          surface: AppColors.orange95,
+          onSurface: AppColors.orange0,
+        );
 
     final manrope = GoogleFonts.manrope().fontFamily;
     final serif = GoogleFonts.instrumentSerif().fontFamily;
@@ -80,24 +81,24 @@ class AppTheme {
       ),
       drawerTheme: const DrawerThemeData(backgroundColor: AppColors.purple9),
       inputDecorationTheme: InputDecorationTheme(
-      labelStyle: const TextStyle(color: AppColors.orange1),
-      floatingLabelStyle: const TextStyle(color: AppColors.orange3),
-      hintStyle: const TextStyle(color: AppColors.gray4),
-      helperStyle: const TextStyle(color: AppColors.gray1),
-      counterStyle: const TextStyle(color: AppColors.gray1),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: AppColors.purple2),
+        labelStyle: const TextStyle(color: AppColors.orange1),
+        floatingLabelStyle: const TextStyle(color: AppColors.orange3),
+        hintStyle: const TextStyle(color: AppColors.gray4),
+        helperStyle: const TextStyle(color: AppColors.gray1),
+        counterStyle: const TextStyle(color: AppColors.gray1),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.purple2),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.purple3),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.orange3, width: 1.5),
+        ),
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: AppColors.purple3),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: AppColors.orange3, width: 1.5),
-      ),
-    ),
       chipTheme: ChipThemeData(
         backgroundColor: Colors.transparent,
         selectedColor: AppColors.orange0,
@@ -113,11 +114,9 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
 
-        textButtonTheme: TextButtonThemeData(
+      textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: AppColors.orange3),
       ),
     );
-
-    
   }
 }

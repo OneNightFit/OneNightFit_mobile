@@ -27,14 +27,15 @@ class MyHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'OneNightFit',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        title: Image.asset(
+          'assets/logo/logo.png',
+          height: 50,
+          fit: BoxFit.contain,
         ),
         backgroundColor: Theme.of(context).colorScheme.primary,
-        iconTheme: const IconThemeData(color: Colors.white), 
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
-      drawer: const LeftDrawer(), 
+      drawer: const LeftDrawer(),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -57,6 +58,7 @@ class MyHomePage extends StatelessWidget {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 18.0,
+                        fontFamily: 'Manrope',
                       ),
                     ),
                   ),
