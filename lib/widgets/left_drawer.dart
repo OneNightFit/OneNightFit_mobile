@@ -94,8 +94,6 @@ class LeftDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.shopping_cart_outlined),
             title: const Text('Cart', style: TextStyle(fontFamily: 'Manrope')),
-            onTap: () => _goTo(context, 'Cart'),
-            title: const Text('Cart'),
             onTap: () {
               Navigator.pushReplacement(
                 context,
