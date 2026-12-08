@@ -58,8 +58,10 @@ class InspoCard extends StatelessWidget {
                       color: Colors.red,
                     ),
                     const SizedBox(width: 2),
-                    Text('${post.likeCount}',
-                        style: const TextStyle(fontSize: 12)),
+                    Text(
+                      '${post.likeCount}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
                   ],
                 ),
               ],

@@ -12,17 +12,23 @@ class InspoService {
   Future<List<InspoPost>> fetchPosts({String q = ''}) async {
     final uri = Uri.parse(ApiConfig.inspoPosts)
         .replace(queryParameters: q.trim().isEmpty ? null : {'q': q.trim()});
+
     debugPrint('GET $uri');
 
     final headers = <String, String>{};
+
     if (AuthService.isLoggedIn) {
       headers['Authorization'] = 'Token ${AuthService.accessToken}';
     }
+
     final res = await http.get(uri, headers: headers);
+
     if (res.statusCode != 200) {
       throw Exception('Gagal memuat inspo (${res.statusCode})');
     }
+
     final data = jsonDecode(utf8.decode(res.bodyBytes)) as List<dynamic>;
+
     return data
         .map((e) => InspoPost.fromJson(e as Map<String, dynamic>))
         .toList();
@@ -33,9 +39,29 @@ class InspoService {
       Uri.parse(ApiConfig.inspoLike(id)),
       headers: {'Authorization': 'Token ${AuthService.accessToken}'},
     );
-    if (res.statusCode != 200)
+
+    if (res.statusCode != 200) {
       throw Exception('Gagal like (${res.statusCode})');
-    return jsonDecode(res.body) as Map<String, dynamic>;
+    }
+
+    return jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+  }
+
+  Future<List<InspoPost>> fetchBookmarks() async {
+    final res = await http.get(
+      Uri.parse(ApiConfig.inspoBookmarks),
+      headers: {'Authorization': 'Token ${AuthService.accessToken}'},
+    );
+
+    if (res.statusCode != 200) {
+      throw Exception('Gagal memuat bookmark (${res.statusCode})');
+    }
+
+    final data = jsonDecode(utf8.decode(res.bodyBytes)) as List<dynamic>;
+
+    return data
+        .map((e) => InspoPost.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   Future<bool> toggleBookmark(int id) async {
@@ -43,23 +69,32 @@ class InspoService {
       Uri.parse(ApiConfig.inspoBookmark(id)),
       headers: {'Authorization': 'Token ${AuthService.accessToken}'},
     );
-    if (res.statusCode != 200)
+
+    if (res.statusCode != 200) {
       throw Exception('Gagal simpan (${res.statusCode})');
-    return (jsonDecode(res.body) as Map<String, dynamic>)['saved'] as bool;
+    }
+
+    final data = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+
+    return data['saved'] as bool;
   }
 
   Future<InspoPost> fetchPost(int id) async {
     final headers = <String, String>{};
+
     if (AuthService.isLoggedIn) {
       headers['Authorization'] = 'Token ${AuthService.accessToken}';
     }
+
     final res = await http.get(
       Uri.parse(ApiConfig.inspoPostDetail(id)),
       headers: headers,
     );
+
     if (res.statusCode != 200) {
       throw Exception('Gagal memuat detail (${res.statusCode})');
     }
+
     return InspoPost.fromJson(
       jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>,
     );
@@ -73,7 +108,9 @@ class InspoService {
     required XFile image,
   }) async {
     final req = http.MultipartRequest('POST', Uri.parse(ApiConfig.inspoCreate));
+
     req.headers['Authorization'] = 'Token ${AuthService.accessToken}';
+
     req.fields['title'] = title;
     req.fields['caption'] = caption;
     req.fields['hashtags'] = hashtags;
@@ -92,9 +129,11 @@ class InspoService {
     );
 
     final res = await req.send();
+
     if (res.statusCode != 201) {
       final body = await res.stream.bytesToString();
       final short = body.length > 300 ? body.substring(0, 300) : body;
+
       throw Exception('Upload gagal (${res.statusCode}): $short');
     }
   }

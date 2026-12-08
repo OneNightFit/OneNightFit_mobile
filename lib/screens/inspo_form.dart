@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+
 import 'package:onenightfit_mobile/widgets/gradient_button.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -93,12 +94,26 @@ class _InspoFormPageState extends State<InspoFormPage> {
   }
   if (!formValid || (!_isEdit && _image == null) || _imageError != null) return;
 
-  if (!AuthService.isLoggedIn) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Kamu harus login dulu.')),
-    );
-    return;
-  }
+    if (!AuthService.isLoggedIn) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Kamu harus login dulu.')));
+      return;
+    }
+
+    try {
+      await InspoService().createPost(
+        title: _title,
+        caption: _caption,
+        hashtags: _hashtags,
+        categories: _selectedCategories.toList(),
+        image: _image!,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      return;
+    }
 
   try {
     if (_isEdit) {
@@ -121,8 +136,8 @@ class _InspoFormPageState extends State<InspoFormPage> {
     }
   } catch (e) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
-    return;
+    _resetForm();
+    Navigator.pop(context, true);
   }
 
   if (!mounted) return;
@@ -294,32 +309,32 @@ class _InspoFormPageState extends State<InspoFormPage> {
                 child: Wrap(
                   spacing: 8,
                   children: _categories.map((c) {
-                  return FilterChip(
-                    label: Text(
-                      c,
-                      style: TextStyle(
-                        color: _selectedCategories.contains(c)
-                            ? AppColors.purple8
-                            : AppColors.orange0,
-                        fontWeight: FontWeight.w600,
+                    return FilterChip(
+                      label: Text(
+                        c,
+                        style: TextStyle(
+                          color: _selectedCategories.contains(c)
+                              ? AppColors.purple8
+                              : AppColors.orange0,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    selected: _selectedCategories.contains(c),
-                    showCheckmark: true,
-                    checkmarkColor: AppColors.purple8,
-                    backgroundColor: Colors.transparent,
-                    selectedColor: AppColors.orange0,
-                    side: const BorderSide(color: AppColors.purple2),
-                    onSelected: (selected) {
-                      setState(() {
-                        if (selected) {
-                          _selectedCategories.add(c);
-                        } else {
-                          _selectedCategories.remove(c);
-                        }
-                      });
-                    },
-                  );
+                      selected: _selectedCategories.contains(c),
+                      showCheckmark: true,
+                      checkmarkColor: AppColors.purple8,
+                      backgroundColor: Colors.transparent,
+                      selectedColor: AppColors.orange0,
+                      side: const BorderSide(color: AppColors.purple2),
+                      onSelected: (selected) {
+                        setState(() {
+                          if (selected) {
+                            _selectedCategories.add(c);
+                          } else {
+                            _selectedCategories.remove(c);
+                          }
+                        });
+                      },
+                    );
                   }).toList(),
                 ),
               ),

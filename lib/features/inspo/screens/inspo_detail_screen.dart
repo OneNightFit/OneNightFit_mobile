@@ -141,9 +141,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
 
   Future<void> _onShare() async {
     final p = _post!;
-    await Clipboard.setData(
-      ClipboardData(text: '${p.title}\n${p.imageUrl}'),
-    );
+    await Clipboard.setData(ClipboardData(text: '${p.title}\n${p.imageUrl}'));
     _toast('Tautan disalin.');
   }
 
@@ -167,8 +165,8 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
       body: _error != null
           ? Center(child: Text('$_error'))
           : _post == null
-              ? const Center(child: CircularProgressIndicator())
-              : _buildContent(_post!),
+          ? const Center(child: CircularProgressIndicator())
+          : _buildContent(_post!),
     );
   }
 
@@ -183,7 +181,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // === Gambar ===
+              // Gambar
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: Image.network(
@@ -269,8 +267,9 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
-                  children:
-                      p.categories.map((c) => Chip(label: Text(c))).toList(),
+                  children: p.categories
+                      .map((c) => Chip(label: Text(c)))
+                      .toList(),
                 ),
               ],
               if (p.hashtags.isNotEmpty) ...[
@@ -298,8 +297,7 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     crossAxisSpacing: 8,
                     mainAxisSpacing: 8,
