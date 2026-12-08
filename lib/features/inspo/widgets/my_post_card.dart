@@ -3,8 +3,6 @@ import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/inspo/models/inspo_model.dart';
 import 'package:onenightfit_mobile/widgets/app_network_image.dart';
 
-/// Kartu untuk halaman My Post: foto + tombol edit/hapus di pojok kanan atas,
-/// footer ungu berisi judul, satu tag, dan jumlah like.
 class MyPostCard extends StatelessWidget {
   final InspoPost post;
   final VoidCallback onTap;

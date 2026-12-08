@@ -10,7 +10,6 @@ import 'package:onenightfit_mobile/screens/inspo_form.dart';
 
 const _panelColor = Color(0xFF420645);
 
-/// Halaman "My Post": postingan feeds milik user yang sedang login.
 class MyPostsScreen extends StatefulWidget {
   const MyPostsScreen({super.key});
 
@@ -28,7 +27,6 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
     _postsFuture = _load();
   }
 
-  /// Sumber datanya sama dengan feeds, lalu disaring berdasarkan pemilik.
   Future<List<InspoPost>> _load() async {
     final all = await _service.fetchPosts();
     return all.where((p) => p.isOwner).toList()
@@ -43,7 +41,6 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
     try {
       await future;
     } catch (_) {
-      // error ditampilkan oleh FutureBuilder
     }
   }
 
