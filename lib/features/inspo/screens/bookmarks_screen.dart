@@ -99,7 +99,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     var list = _posts.where(_matchesFilter).toList();
     switch (_sort) {
       case BookmarkSort.newest:
-        break; 
+        break;
       case BookmarkSort.oldest:
         list = list.reversed.toList();
         break;
@@ -125,7 +125,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     final index = _posts.indexWhere((e) => e.id == post.id);
     if (index == -1) return;
 
-    setState(() => _posts.removeAt(index)); 
+    setState(() => _posts.removeAt(index));
     try {
       await _service.toggleBookmark(post.id);
     } catch (e) {
@@ -138,11 +138,22 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     }
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context)
+    final messenger = ScaffoldMessenger.of(context);
+    messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: const Text('Dihapus dari tersimpan'),
+          persist: false,
+          duration: const Duration(seconds: 4),
+          content: Row(
+            children: [
+              const Expanded(child: Text('Dihapus dari tersimpan')),
+              TextButton(
+                onPressed: messenger.hideCurrentSnackBar,
+                child: const Text('OK'),
+              ),
+            ],
+          ),
           action: SnackBarAction(
             label: 'Urungkan',
             textColor: AppColors.purple0,
@@ -155,7 +166,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
   VoidCallback _undo(InspoPost post) {
     return () async {
       try {
-        await _service.toggleBookmark(post.id); 
+        await _service.toggleBookmark(post.id);
         await _load(showSpinner: false);
       } catch (e) {
         if (mounted) _toast('$e');
