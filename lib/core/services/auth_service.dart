@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:onenightfit_mobile/core/config/api_config.dart';
@@ -14,10 +15,10 @@ class AuthService extends ChangeNotifier {
 
   /// Header siap pakai untuk semua request terautentikasi (profile, rentals, shop-report, inspo, dll.)
   static Map<String, String> get authHeaders => {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        if (accessToken != null) 'Authorization': 'Token $accessToken',
-      };
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+    if (accessToken != null) 'Authorization': 'Token $accessToken',
+  };
 
   static Future<void> login(String username, String password) async {
     final res = await http.post(
@@ -70,7 +71,9 @@ class AuthService extends ChangeNotifier {
 
     final data = jsonDecode(res.body) as Map<String, dynamic>;
     if (res.statusCode != 201 || data['status'] == false) {
-      throw Exception(data['message'] ?? 'Registrasi gagal (${res.statusCode})');
+      throw Exception(
+        data['message'] ?? 'Registrasi gagal (${res.statusCode})',
+      );
     }
 
     accessToken = data['token'] as String;
@@ -82,10 +85,7 @@ class AuthService extends ChangeNotifier {
   static Future<void> logout() async {
     try {
       if (accessToken != null) {
-        await http.post(
-          Uri.parse(ApiConfig.logout),
-          headers: authHeaders,
-        );
+        await http.post(Uri.parse(ApiConfig.logout), headers: authHeaders);
       }
     } finally {
       accessToken = null;

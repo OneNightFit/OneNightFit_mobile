@@ -10,6 +10,7 @@ class InspoPost {
   final bool isOwner;
   final bool liked;
   final int likeCount;
+  final bool saved;
   final List<String> hashtags;
   final List<String> categories;
 
@@ -25,8 +26,9 @@ class InspoPost {
     required this.isOwner,
     required this.liked,
     required this.likeCount,
-    this.hashtags = const[],
-    this.categories = const[],
+    required this.saved,
+    this.hashtags = const [],
+    this.categories = const [],
   });
 
   factory InspoPost.fromJson(Map<String, dynamic> json) {
@@ -42,6 +44,7 @@ class InspoPost {
       isOwner: (json['is_owner'] ?? false) as bool,
       liked: (json['liked'] ?? false) as bool,
       likeCount: (json['like_count'] ?? 0) as int,
+      saved: (json['saved'] ?? false) as bool,
       hashtags: ((json['hashtags'] ?? []) as List)
           .map((e) => e.toString())
           .toList(),

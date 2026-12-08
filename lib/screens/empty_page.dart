@@ -22,10 +22,7 @@ class EmptyPage extends StatelessWidget {
       ),
       drawer: const LeftDrawer(),
       body: Center(
-        child: Text(
-          'Halaman $title',
-          style: const TextStyle(fontSize: 18),
-        ),
+        child: Text('Halaman $title', style: const TextStyle(fontSize: 18)),
       ),
     );
   }
