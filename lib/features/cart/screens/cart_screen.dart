@@ -159,19 +159,25 @@ class _CartScreenState extends State<CartScreen> {
     if (_error != null && cart == null) {
       return _ErrorState(message: _error!, onRetry: _load);
     }
+
+    final recommendations =
+        cart?.recommendations ?? const <CartRecommendation>[];
+
     if (cart == null || cart.isEmpty) {
       return RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          children: const [
-            SizedBox(height: 160),
-            Center(
+          padding: const EdgeInsets.only(bottom: 16),
+          children: [
+            const SizedBox(height: 120),
+            const Center(
               child: Text(
                 'Belum ada barang yang dimasukkan ke keranjang',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: CartColors.muted),
               ),
             ),
+            CartRecommendationSection(items: recommendations),
           ],
         ),
       );
@@ -181,7 +187,10 @@ class _CartScreenState extends State<CartScreen> {
       onRefresh: _load,
       child: ListView(
         padding: const EdgeInsets.only(bottom: 16),
-        children: [for (final store in cart.stores) ..._storeWidgets(store)],
+        children: [
+          for (final store in cart.stores) ..._storeWidgets(store),
+          CartRecommendationSection(items: recommendations),
+        ],
       ),
     );
   }
