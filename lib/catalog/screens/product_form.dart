@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:onenightfit_mobile/catalog/models/product_model.dart';
 
 class ProductFormPage extends StatefulWidget {
-  const ProductFormPage({super.key});
+  const ProductFormPage({super.key, this.initialProduct});
+
+  final Product? initialProduct;
 
   @override
   State<ProductFormPage> createState() => _ProductFormPageState();
@@ -19,6 +21,20 @@ class _ProductFormPageState extends State<ProductFormPage> {
   String _size = 'S';
 
   @override
+  void initState() {
+    super.initState();
+    final product = widget.initialProduct;
+    if (product == null) return;
+
+    _nameController.text = product.name;
+    _descriptionController.text = product.description;
+    _priceController.text = product.price.toStringAsFixed(0);
+    _imageController.text = product.imageUrl;
+    _category = product.categoryCode;
+    if (productSizes.contains(product.size)) _size = product.size;
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _priceController.dispose();
@@ -30,18 +46,23 @@ class _ProductFormPageState extends State<ProductFormPage> {
   void _saveProduct() {
     if (!_formKey.currentState!.validate()) return;
 
+    final initialProduct = widget.initialProduct;
     final product = Product(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id:
+          initialProduct?.id ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
-      // TODO: Populate from the authenticated seller's username.
-      seller: '',
+      seller: initialProduct?.seller ?? '',
       description: _descriptionController.text.trim(),
       category: categoryLabel(_category),
       categoryCode: _category,
       size: _size,
       price: double.parse(_priceController.text.trim()),
-      rating: 5.0,
+      rating: initialProduct?.rating ?? 5.0,
       imageUrl: _imageController.text.trim(),
+      reviewCount: initialProduct?.reviewCount ?? 0,
+      isWishlisted: initialProduct?.isWishlisted ?? false,
+      isOwner: initialProduct?.isOwner ?? false,
     );
     Navigator.of(context).pop(product);
   }
@@ -71,7 +92,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7FA),
       appBar: AppBar(
-        title: const Text('Add Product'),
+        title: Text(
+          widget.initialProduct == null ? 'Add Product' : 'Edit Product',
+        ),
         backgroundColor: const Color(0xFFFAF7FA),
         foregroundColor: const Color(0xFF321B38),
         surfaceTintColor: Colors.transparent,
@@ -82,8 +105,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
             children: [
-              const Text(
-                'Add a new piece',
+              Text(
+                widget.initialProduct == null
+                    ? 'Add a new piece'
+                    : 'Edit this piece',
                 style: TextStyle(
                   color: Color(0xFF29162F),
                   fontFamily: 'Georgia',
@@ -92,8 +117,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
                 ),
               ),
               const SizedBox(height: 7),
-              const Text(
-                'Add the details to list it in your catalog.',
+              Text(
+                widget.initialProduct == null
+                    ? 'Add the details to list it in your catalog.'
+                    : 'Update the details for this product.',
                 style: TextStyle(color: Color(0xFF807484), fontSize: 14),
               ),
               // === Form Fields ===
@@ -188,10 +215,16 @@ class _ProductFormPageState extends State<ProductFormPage> {
                       borderRadius: BorderRadius.circular(15),
                     ),
                   ),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text(
-                    'Save Product',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                  icon: Icon(
+                    widget.initialProduct == null
+                        ? Icons.add_rounded
+                        : Icons.save_outlined,
+                  ),
+                  label: Text(
+                    widget.initialProduct == null
+                        ? 'Save Product'
+                        : 'Save changes',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
               ),

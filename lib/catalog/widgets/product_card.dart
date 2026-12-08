@@ -8,11 +8,13 @@ class ProductCard extends StatelessWidget {
     required this.isFavorite,
     required this.onFavoriteTap,
     required this.onTap,
+    this.showFavoriteToggle = true,
   });
 
   final Product product;
   final bool isFavorite;
   final VoidCallback onFavoriteTap;
+  final bool showFavoriteToggle;
   // === Callback untuk navigasi ===
   final ValueChanged<Product> onTap;
 
@@ -66,32 +68,35 @@ class ProductCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Positioned(
-                      top: 14,
-                      right: 14,
-                      // === Favorite Button ===
-                      child: Material(
-                        color: const Color(0xFFDCC8E6),
-                        shape: const CircleBorder(),
-                        elevation: 2,
-                        child: IconButton(
-                          onPressed: onFavoriteTap,
-                          tooltip: isFavorite
-                              ? 'Remove from favorites'
-                              : 'Add to favorites',
-                          icon: Icon(
-                            isFavorite ? Icons.favorite : Icons.favorite_border,
-                            size: 19,
-                            color: const Color(0xFF55295C),
+                    if (showFavoriteToggle)
+                      Positioned(
+                        top: 14,
+                        right: 14,
+                        // === Favorite Button ===
+                        child: Material(
+                          color: const Color(0xFFDCC8E6),
+                          shape: const CircleBorder(),
+                          elevation: 2,
+                          child: IconButton(
+                            onPressed: onFavoriteTap,
+                            tooltip: isFavorite
+                                ? 'Remove from favorites'
+                                : 'Add to favorites',
+                            icon: Icon(
+                              isFavorite
+                                  ? Icons.favorite
+                                  : Icons.favorite_border,
+                              size: 19,
+                              color: const Color(0xFF55295C),
+                            ),
+                            constraints: const BoxConstraints.tightFor(
+                              width: 38,
+                              height: 38,
+                            ),
+                            padding: EdgeInsets.zero,
                           ),
-                          constraints: const BoxConstraints.tightFor(
-                            width: 38,
-                            height: 38,
-                          ),
-                          padding: EdgeInsets.zero,
                         ),
                       ),
-                    ),
                   ],
                 ),
               ),

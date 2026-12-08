@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:onenightfit_mobile/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
 
 class CatalogService {
   CatalogService({http.Client? client, Uri? baseUri})
@@ -55,11 +56,32 @@ class CatalogService {
         .toList(growable: false);
   }
 
-  /// Creates a product. [headers] must include the session cookie and CSRF
-  /// token.
+  /// Toggles a product in the signed-in user's wishlist.
+  Future<bool> toggleWishlist(
+    String productId, {
+    required bool currentlyWishlisted,
+  }) async {
+    final endpoint = _productsEndpoint.resolve(
+      '${Uri.encodeComponent(productId)}/wishlist/',
+    );
+    final response = await _client.post(endpoint, headers: _requestHeaders());
+    _ensureSuccess(response);
+
+    final body = utf8.decode(response.bodyBytes).trim();
+    if (body.isNotEmpty) {
+      final decoded = jsonDecode(body);
+      if (decoded is Map<String, dynamic>) {
+        final value = decoded['is_wishlisted'] ?? decoded['wishlisted'];
+        if (value is bool) return value;
+      }
+    }
+    return !currentlyWishlisted;
+  }
+
+  /// Creates a product using the configured Catalog token authentication.
   Future<Product> createProduct(
     Product product, {
-    required Map<String, String> headers,
+    Map<String, String> headers = const {},
   }) async {
     final response = await _client.post(
       _productsEndpoint,
@@ -70,11 +92,10 @@ class CatalogService {
     return _decodeProduct(response);
   }
 
-  /// Updates a product. [headers] must include the session cookie and CSRF
-  /// token.
+  /// Updates a product using the configured Catalog token authentication.
   Future<Product> editProduct(
     Product product, {
-    required Map<String, String> headers,
+    Map<String, String> headers = const {},
   }) async {
     final endpoint = _productsEndpoint.resolve(
       '${Uri.encodeComponent(product.id)}/',
@@ -88,11 +109,10 @@ class CatalogService {
     return _decodeProduct(response);
   }
 
-  /// Deletes a product. [headers] must include the session cookie and CSRF
-  /// token.
+  /// Deletes a product using the configured Catalog token authentication.
   Future<void> deleteProduct(
     String productId, {
-    required Map<String, String> headers,
+    Map<String, String> headers = const {},
   }) async {
     final endpoint = _productsEndpoint.resolve(
       '${Uri.encodeComponent(productId)}/',
@@ -104,11 +124,18 @@ class CatalogService {
     _ensureSuccess(response, expectedStatus: 204);
   }
 
+  /// Catalog accepts token authentication before session authentication.
+  Map<String, String> get _catalogHeaders => {
+    'Accept': 'application/json',
+    if (AuthService.accessToken != null)
+      'Authorization': 'Token ${AuthService.accessToken}',
+  };
+
   Map<String, String> _requestHeaders({
     Map<String, String> headers = const {},
     bool jsonBody = false,
   }) => {
-    'Accept': 'application/json',
+    ..._catalogHeaders,
     if (jsonBody) 'Content-Type': 'application/json; charset=UTF-8',
     ...headers,
   };
