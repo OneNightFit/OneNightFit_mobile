@@ -29,12 +29,7 @@ const productCategories = <String>[
   'Bags',
   'Accessories',
 ];
-const productSizes = <String>[
-  'S',
-  'M',
-  'L',
-  'XL',
-];
+const productSizes = <String>['S', 'M', 'L', 'XL'];
 
 const sampleProducts = <Product>[
   Product(

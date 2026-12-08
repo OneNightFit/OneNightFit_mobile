@@ -144,10 +144,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
                 decoration: _decoration('Size'),
                 items: productSizes
                     .map(
-                      (size) => DropdownMenuItem(
-                        value: size,
-                        child: Text(size),
-                      ),
+                      (size) =>
+                          DropdownMenuItem(value: size, child: Text(size)),
                     )
                     .toList(),
                 onChanged: (value) {
@@ -175,7 +173,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                 decoration: _decoration('Product photo URL (optional)'),
               ),
               // === End of Form Fields ===
-              
+
               // === Save Button ===
               const SizedBox(height: 27),
               SizedBox(
