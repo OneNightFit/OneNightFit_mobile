@@ -53,6 +53,15 @@ class Product {
   final int reviewCount;
   final bool isWishlisted;
   final String imageUrl;
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'description': description,
+    'image': imageUrl,
+    'price': price,
+    'category': categoryCode,
+    'size': size,
+  };
 }
 
 const productCategories = <String>[

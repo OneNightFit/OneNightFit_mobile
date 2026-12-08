@@ -42,7 +42,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         behavior: SnackBarBehavior.floating,
         content: Text(
           '${widget.productName} (Size $_selectedSize) added to cart',
-          style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w500),
+          style: const TextStyle(
+            color: _textPrimary,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
     );
@@ -156,7 +159,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             height: 30,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: isSelected ? _unselectedSizeBg : const Color(0xFF321B38),
+                              color: isSelected
+                                  ? _unselectedSizeBg
+                                  : const Color(0xFF321B38),
                               borderRadius: BorderRadius.circular(2),
                             ),
                             child: Text(
@@ -253,9 +258,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     return SizedBox(
       width: double.infinity,
       height: height,
-      child: CustomPaint(
-        painter: _CheckerboardPainter(),
-      ),
+      child: CustomPaint(painter: _CheckerboardPainter()),
     );
   }
 
@@ -266,17 +269,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         backgroundColor: _unselectedSizeBg, // Warna tombol Add to Cart
         foregroundColor: Colors.white,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       ),
       child: const Text(
         'Add to Cart',
-        style: TextStyle(
-          fontSize: 13.5,
-          fontWeight: FontWeight.w700,
-        ),
+        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
       ),
     );
   }
