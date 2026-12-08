@@ -1,5 +1,8 @@
 class ApiConfig {
-  static const String baseUrl = 'http://localhost:8000';
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://localhost:8000',
+  );
 
   static const String login = '$baseUrl/api/v1/auth/login/';
   static const String signup = '$baseUrl/api/v1/auth/signup/';
