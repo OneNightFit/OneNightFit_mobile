@@ -70,6 +70,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (context) => ProductDetailScreen(
+          productId: product.id,
           category: product.category,
           productName: product.name,
           price: _formatPrice(product.price),

@@ -14,6 +14,7 @@ class TaggedProductTile extends StatelessWidget {
       context,
       MaterialPageRoute(
         builder: (context) => ProductDetailScreen(
+          productId: product.id,
           category: product.category,
           productName: product.name,
           price: product.price,

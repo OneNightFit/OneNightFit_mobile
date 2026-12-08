@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-
-//import 'package:onenightfit_mobile/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final String category;
+  final String productId;
   final String productName;
   final String price;
   final String description;
@@ -14,6 +14,7 @@ class ProductDetailScreen extends StatefulWidget {
   const ProductDetailScreen({
     super.key,
     required this.category,
+    required this.productId,
     required this.productName,
     required this.price,
     required this.description,
@@ -29,26 +30,46 @@ class ProductDetailScreen extends StatefulWidget {
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final List<String> _sizes = ['S', 'M', 'L', 'XL'];
   String _selectedSize = 'M';
+  final CartService _cartService = CartService();
+  bool _isAddingToCart = false;
 
   static const Color _bgColor = Color(0xFF0D000E);
   static const Color _brandPurple = Color(0xFF4F0156);
   static const Color _unselectedSizeBg = Color(0xFF700070);
   static const Color _textPrimary = Color(0xFFFFFAFF);
 
-  void _handleAddToCart() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: _brandPurple,
-        behavior: SnackBarBehavior.floating,
-        content: Text(
-          '${widget.productName} (Size $_selectedSize) added to cart',
-          style: const TextStyle(
-            color: _textPrimary,
-            fontWeight: FontWeight.w500,
+  Future<void> _handleAddToCart() async {
+    if (_isAddingToCart) return;
+    setState(() => _isAddingToCart = true);
+    try {
+      await _cartService.addItem(widget.productId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: _brandPurple,
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            '${widget.productName} (Size $_selectedSize) added to cart',
+            style: const TextStyle(
+              color: _textPrimary,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
-      ),
-    );
+      );
+    } on CartException catch (error) {
+      if (mounted) _showCartMessage(error.message);
+    } catch (_) {
+      if (mounted) _showCartMessage('Something went wrong. Please try again.');
+    } finally {
+      if (mounted) setState(() => _isAddingToCart = false);
+    }
+  }
+
+  void _showCartMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -264,7 +285,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   Widget _buildAddToCartButton() {
     return ElevatedButton(
-      onPressed: _handleAddToCart,
+      onPressed: _isAddingToCart ? null : _handleAddToCart,
       style: ElevatedButton.styleFrom(
         backgroundColor: _unselectedSizeBg, // Warna tombol Add to Cart
         foregroundColor: Colors.white,
@@ -272,10 +293,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       ),
-      child: const Text(
-        'Add to Cart',
-        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
-      ),
+      child: _isAddingToCart
+          ? const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Text(
+              'Add to Cart',
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+            ),
     );
   }
 }
