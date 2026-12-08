@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/catalog/screens/product_detail_screen.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/inspo/models/onf_product_model.dart';
+import 'package:onenightfit_mobile/widgets/app_network_image.dart';
 
 class TaggedProductTile extends StatelessWidget {
   const TaggedProductTile({super.key, required this.product});
@@ -51,13 +52,7 @@ class TaggedProductTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 child: product.imageUrl.isEmpty
                     ? placeholder
-                    : Image.network(
-                        product.imageUrl,
-                        width: 72,
-                        height: 72,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stack) => placeholder,
-                      ),
+                    :AppNetworkImage(product.imageUrl, width: 72, height: 72),
               ),
               const SizedBox(width: 12),
               Expanded(
