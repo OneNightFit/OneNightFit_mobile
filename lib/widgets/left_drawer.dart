@@ -3,6 +3,10 @@ import 'package:onenightfit_mobile/catalog/screens/catalog_screen.dart';
 import 'package:onenightfit_mobile/screens/menu.dart';
 import 'package:onenightfit_mobile/screens/empty_page.dart';
 import 'package:onenightfit_mobile/features/inspo/screens/inspo_screen.dart';
+import 'package:onenightfit_mobile/features/auth/screens/login_screen.dart';
+import 'package:onenightfit_mobile/features/profile/screens/profile_screen.dart';
+import 'package:onenightfit_mobile/features/profile/services/profile_service.dart';
+import 'package:onenightfit_mobile/features/auth/services/auth_service.dart';
 import 'package:onenightfit_mobile/features/cart/screens/cart_screen.dart';
 
 class LeftDrawer extends StatelessWidget {
@@ -60,13 +64,29 @@ class LeftDrawer extends StatelessWidget {
               );
             },
           ),
+        if (AuthService.isLoggedIn)
           ListTile(
             leading: const Icon(Icons.person_outline),
-            title: const Text(
-              'Profile',
-              style: TextStyle(fontFamily: 'Manrope'),
-            ),
-            onTap: () => _goTo(context, 'Profile'),
+            title: const Text('Profile'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ProfileScreen()),
+              );
+            },
+          ),
+        if (!AuthService.isLoggedIn)
+          ListTile(
+            leading: const Icon(Icons.login),
+            title: const Text('Login / Sign Up'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginScreen()),
+              );
+            },
           ),
           ListTile(
             leading: const Icon(Icons.dashboard_outlined),
@@ -102,20 +122,26 @@ class LeftDrawer extends StatelessWidget {
             },
           ),
           const Divider(),
-          ListTile(
-            leading: const Icon(Icons.logout, color: Colors.red),
-            title: const Text('Log Out', style: TextStyle(color: Colors.red)),
-            onTap: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  const SnackBar(
-                    content: Text('Log Out belum diimplementasikan'),
-                  ),
+          if (AuthService.isLoggedIn) ...[
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.logout, color: Colors.redAccent),
+              title: const Text(
+                'Log Out',
+                style: TextStyle(color: Colors.redAccent),
+              ),
+              onTap: () async {
+                Navigator.pop(context);
+                await ProfileService.logout();
+                if (!context.mounted) return;
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  (route) => false,
                 );
-            },
-          ),
+              },
+            ),
+          ],
         ],
       ),
     );
