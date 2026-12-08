@@ -5,6 +5,7 @@ import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 import 'package:onenightfit_mobile/features/cart/widgets/cart_widgets.dart';
 import 'package:onenightfit_mobile/widgets/left_drawer.dart';
 import 'package:onenightfit_mobile/features/cart/screens/checkout_screen.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -117,6 +118,27 @@ class _CartScreenState extends State<CartScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!AuthService.isLoggedIn || !AuthService.isBuyer) {
+      return Scaffold(
+        backgroundColor: CartColors.background,
+        appBar: AppBar(
+          backgroundColor: CartColors.header,
+          iconTheme: const IconThemeData(color: Colors.white),
+          title: const Text('Your Cart', style: TextStyle(color: Colors.white)),
+        ),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Silakan login sebagai buyer untuk mengakses keranjang.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ),
+      );
+    }
+
     final cart = _cart;
     return Scaffold(
       backgroundColor: CartColors.background,
