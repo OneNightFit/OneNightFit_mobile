@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/cart/models/cart_model.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 import 'package:onenightfit_mobile/features/cart/widgets/cart_widgets.dart';
@@ -133,9 +134,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       appBar: AppBar(
         backgroundColor: CartColors.header,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
-          'Checkout',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        title: ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (bounds) => const LinearGradient(
+            colors: [AppColors.purple1, Colors.white],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ).createShader(bounds),
+          child: const Text(
+            'Checkout',
+            style: TextStyle(
+              color: Colors.white,
+              fontFamily: 'InstrumentSerif',
+              fontSize: 26,
+              fontWeight: FontWeight.w400,
+              letterSpacing: 1.2,
+            ),
+          ),
         ),
       ),
       body: _buildBody(),
@@ -211,7 +226,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 Text(
                   missing,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: CartColors.warning, fontSize: 13),
+                  style: const TextStyle(
+                    color: CartColors.warning,
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ],
@@ -372,13 +390,14 @@ class _StoreCard extends StatelessWidget {
                   child: Image.network(
                     item.image,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => const ColoredBox(
-                      color: Color(0xFF3A1450),
-                      child: Icon(
-                        Icons.image_not_supported_outlined,
-                        color: Colors.white54,
-                      ),
-                    ),
+                    errorBuilder: (context, error, stackTrace) =>
+                        const ColoredBox(
+                          color: Color(0xFF3A1450),
+                          child: Icon(
+                            Icons.image_not_supported_outlined,
+                            color: Colors.white54,
+                          ),
+                        ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -407,12 +426,18 @@ class _StoreCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         '${item.days} day(s) | Subtotal ${item.subtotalDisplay}',
-                        style: const TextStyle(color: CartColors.muted, fontSize: 12),
+                        style: const TextStyle(
+                          color: CartColors.muted,
+                          fontSize: 12,
+                        ),
                       ),
                       if (item.size.isNotEmpty)
                         Text(
                           'Size ${item.size}',
-                          style: const TextStyle(color: CartColors.muted, fontSize: 12),
+                          style: const TextStyle(
+                            color: CartColors.muted,
+                            fontSize: 12,
+                          ),
                         ),
                     ],
                   ),
@@ -440,8 +465,7 @@ class _StoreCard extends StatelessWidget {
           const SizedBox(height: 8),
           _OptionTile(
             title: 'Delivery',
-            subtitle:
-                'Shipping is arranged by the buyer. We recommend using an online driver app such as Gojek or Grab.',
+            subtitle: 'Shipping is arranged by the buyer. We recommend using an online driver app such as Gojek or Grab.',
             selected: shipping == 'delivery',
             enabled: enabled,
             onTap: () => onShippingChanged('delivery'),
@@ -502,7 +526,10 @@ class _SummaryCard extends StatelessWidget {
                         item.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 14),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                     Text(

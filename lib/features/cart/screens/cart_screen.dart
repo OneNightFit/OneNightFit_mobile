@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/cart/models/cart_model.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 import 'package:onenightfit_mobile/features/cart/widgets/cart_widgets.dart';
@@ -122,15 +123,30 @@ class _CartScreenState extends State<CartScreen> {
       appBar: AppBar(
         backgroundColor: CartColors.header,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
-          'Your Cart',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        title: ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (bounds) => const LinearGradient(
+            colors: [AppColors.purple1, Colors.white],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ).createShader(bounds),
+          child: const Text(
+            'Your Cart',
+            style: TextStyle(
+              color: Colors.white,
+              fontFamily: 'InstrumentSerif',
+              fontSize: 26,
+              fontWeight: FontWeight.w400,
+              letterSpacing: 1.2,
+            ),
+          ),
         ),
       ),
       drawer: const LeftDrawer(),
       body: _buildBody(cart),
-      bottomNavigationBar:
-          cart == null || cart.isEmpty ? null : _buildSummaryBar(cart),
+      bottomNavigationBar: cart == null || cart.isEmpty
+          ? null
+          : _buildSummaryBar(cart),
     );
   }
 
@@ -165,9 +181,7 @@ class _CartScreenState extends State<CartScreen> {
       onRefresh: _load,
       child: ListView(
         padding: const EdgeInsets.only(bottom: 16),
-        children: [
-          for (final store in cart.stores) ..._storeWidgets(store),
-        ],
+        children: [for (final store in cart.stores) ..._storeWidgets(store)],
       ),
     );
   }
