@@ -88,13 +88,14 @@ class _InspoFormPageState extends State<InspoFormPage> {
   }
 
   Future<void> _submit() async {
-    final formValid = _formKey.currentState!.validate();
-    if (!_isEdit && _image == null && _imageError == null) {
-      setState(() => _imageError = 'Foto wajib diunggah.');
-    }
-    if (!formValid || (!_isEdit && _image == null) || _imageError != null)
+      final formValid = _formKey.currentState!.validate();
+      if (!_isEdit && _image == null && _imageError == null) {
+        setState(() => _imageError = 'Foto wajib diunggah.');
+      }
+      if (!formValid || (!_isEdit && _image == null) || _imageError != null)
+      {
       return;
-
+    }
     if (!AuthService.isLoggedIn) {
       ScaffoldMessenger.of(
         context,
