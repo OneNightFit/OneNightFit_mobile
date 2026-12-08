@@ -1,0 +1,204 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:onenightfit_mobile/catalog/models/product_model.dart';
+
+class ProductFormPage extends StatefulWidget {
+  const ProductFormPage({super.key});
+
+  @override
+  State<ProductFormPage> createState() => _ProductFormPageState();
+}
+
+class _ProductFormPageState extends State<ProductFormPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  final _priceController = TextEditingController();
+  final _imageController = TextEditingController();
+  String _category = 'women_clothing';
+  String _size = 'S';
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _priceController.dispose();
+    _imageController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  void _saveProduct() {
+    if (!_formKey.currentState!.validate()) return;
+
+    final product = Product(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      name: _nameController.text.trim(),
+      // TODO: Populate from the authenticated seller's username.
+      seller: '',
+      description: _descriptionController.text.trim(),
+      category: categoryLabel(_category),
+      categoryCode: _category,
+      size: _size,
+      price: double.parse(_priceController.text.trim()),
+      rating: 5.0,
+      imageUrl: _imageController.text.trim(),
+    );
+    Navigator.of(context).pop(product);
+  }
+
+  InputDecoration _decoration(String label) => InputDecoration(
+    labelText: label,
+    labelStyle: const TextStyle(color: Color(0xFF827487)),
+    filled: true,
+    fillColor: Colors.white,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Color(0xFFE7DEE9)),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Color(0xFFE7DEE9)),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Color(0xFF744C7D), width: 1.5),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFAF7FA),
+      appBar: AppBar(
+        title: const Text('Add Product'),
+        backgroundColor: const Color(0xFFFAF7FA),
+        foregroundColor: const Color(0xFF321B38),
+        surfaceTintColor: Colors.transparent,
+      ),
+      body: SafeArea(
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+            children: [
+              const Text(
+                'Add a new piece',
+                style: TextStyle(
+                  color: Color(0xFF29162F),
+                  fontFamily: 'Georgia',
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 7),
+              const Text(
+                'Add the details to list it in your catalog.',
+                style: TextStyle(color: Color(0xFF807484), fontSize: 14),
+              ),
+              // === Form Fields ===
+              // --- Name
+              const SizedBox(height: 25),
+              TextFormField(
+                controller: _nameController,
+                textCapitalization: TextCapitalization.words,
+                decoration: _decoration('Product name'),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Enter a product name'
+                    : null,
+              ),
+              // --- Description
+              const SizedBox(height: 15),
+              TextFormField(
+                controller: _descriptionController,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: _decoration('Product description'),
+                maxLines: 3,
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Enter a product description'
+                    : null,
+              ),
+              // --- Seller
+              // Seller is supplied by the authenticated user's username.
+              // Category
+              const SizedBox(height: 15),
+              DropdownButtonFormField<String>(
+                initialValue: _category,
+                decoration: _decoration('Category'),
+                items: productCategories
+                    .where((category) => category != 'All')
+                    .map(
+                      (category) => DropdownMenuItem(
+                        value: category,
+                        child: Text(categoryLabel(category)),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) setState(() => _category = value);
+                },
+              ),
+              // --- Size
+              const SizedBox(height: 15),
+              DropdownButtonFormField<String>(
+                initialValue: _size,
+                decoration: _decoration('Size'),
+                items: productSizes
+                    .map(
+                      (size) =>
+                          DropdownMenuItem(value: size, child: Text(size)),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) setState(() => _size = value);
+                },
+              ),
+              // --- Price
+              const SizedBox(height: 15),
+              TextFormField(
+                controller: _priceController,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: _decoration('Price (IDR)'),
+                validator: (value) {
+                  final price = int.tryParse(value ?? '');
+                  if (price == null || price <= 0) return 'Enter a valid price';
+                  return null;
+                },
+              ),
+              // --- Image URL
+              const SizedBox(height: 15),
+              TextFormField(
+                controller: _imageController,
+                keyboardType: TextInputType.url,
+                decoration: _decoration('Product photo URL (optional)'),
+              ),
+              // === End of Form Fields ===
+
+              // === Save Button ===
+              const SizedBox(height: 27),
+              SizedBox(
+                height: 54,
+                child: FilledButton.icon(
+                  onPressed: _saveProduct,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF4A2852),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                  ),
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text(
+                    'Save Product',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
