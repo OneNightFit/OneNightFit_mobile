@@ -49,3 +49,6 @@ app.*.map.json
 
 # Archive
 archive/*
+
+# Generated json_serializable files
+*.g.dart

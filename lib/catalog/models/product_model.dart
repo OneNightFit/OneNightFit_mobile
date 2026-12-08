@@ -1,3 +1,8 @@
+import 'package:json_annotation/json_annotation.dart';
+
+part 'product_model.g.dart';
+
+@JsonSerializable(fieldRename: FieldRename.snake)
 class Product {
   const Product({
     required this.id,
@@ -12,55 +17,66 @@ class Product {
     required this.imageUrl,
     this.reviewCount = 0,
     this.isWishlisted = false,
+    this.isOwner = false,
   }) : categoryCode = categoryCode ?? category;
 
-  factory Product.fromJson(Map<String, dynamic> json, {required Uri baseUri}) {
-    final categoryCode = _asString(json['category']);
-    final displayCategory = _asString(json['category_display']);
-    final image = _firstNonEmpty([
-      json['image_src'],
-      json['image'],
-      json['image_file'],
-    ]);
+  factory Product.fromJson(Map<String, dynamic> json, {required Uri baseUri}) =>
+      _$ProductFromJson(_normalizeProductJson(json, baseUri));
 
-    return Product(
-      id: _asString(json['id']),
-      name: _asString(json['name']),
-      seller: _sellerName(json['seller_display'] ?? json['seller']),
-      description: _asString(json['description']),
-      category: displayCategory.isEmpty
-          ? categoryLabel(categoryCode)
-          : displayCategory,
-      categoryCode: categoryCode,
-      size: _asString(json['size_display'] ?? json['size']),
-      price: _asDouble(json['price']),
-      rating: _asDouble(json['average_rating']),
-      reviewCount: _asInt(json['rating_count']),
-      isWishlisted: json['is_wishlisted'] == true,
-      imageUrl: _resolveImageUrl(image, baseUri),
-    );
-  }
-
+  @JsonKey(includeToJson: false)
   final String id;
   final String name;
+  @JsonKey(includeToJson: false)
   final String seller;
   final String description;
+  @JsonKey(name: 'category_display', defaultValue: '', includeToJson: false)
   final String category;
+  @JsonKey(name: 'category')
   final String categoryCode;
   final String size;
   final double price;
+  @JsonKey(name: 'average_rating', defaultValue: 0.0, includeToJson: false)
   final double rating;
+  @JsonKey(name: 'rating_count', defaultValue: 0, includeToJson: false)
   final int reviewCount;
+  @JsonKey(includeToJson: false)
   final bool isWishlisted;
+  @JsonKey(includeToJson: false)
+  final bool isOwner;
+  @JsonKey(name: 'image', defaultValue: '')
   final String imageUrl;
 
-  Map<String, dynamic> toJson() => {
-    'name': name,
-    'description': description,
-    'image': imageUrl,
-    'price': price,
+  Map<String, dynamic> toJson() => _$ProductToJson(this);
+}
+
+Map<String, dynamic> _normalizeProductJson(
+  Map<String, dynamic> json,
+  Uri baseUri,
+) {
+  final categoryCode = _asString(json['category']);
+  final displayCategory = _asString(json['category_display']);
+  final image = _firstNonEmpty([
+    json['image_src'],
+    json['image'],
+    json['image_file'],
+  ]);
+
+  return {
+    'id': _asString(json['id']),
+    'name': _asString(json['name']),
+    'seller': _sellerName(json['seller_display'] ?? json['seller']),
+    'description': _asString(json['description']),
+    'category_display': displayCategory.isEmpty
+        ? categoryLabel(categoryCode)
+        : displayCategory,
     'category': categoryCode,
-    'size': size,
+    'size': _asString(json['size_display'] ?? json['size']),
+    'price': _asDouble(json['price']),
+    'average_rating': _asDouble(json['average_rating']),
+    'rating_count': _asInt(json['rating_count']),
+    'is_wishlisted': json['is_wishlisted'] == true,
+    'is_owner': json['is_owner'] == true,
+    'image': _resolveImageUrl(image, baseUri),
   };
 }
 
