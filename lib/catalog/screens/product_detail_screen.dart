@@ -25,7 +25,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   static const Color _brandPurple = Color(0xFF4F0156);
   static const Color _unselectedSizeBg = Color(0xFF700070);
   static const Color _textPrimary = Color(0xFFFFFAFF);
-  static const Color _textSecondary = Color(0xFFE7DEE9);
 
   @override
   void initState() {
@@ -351,7 +350,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         child: Image.network(
           _product.imageUrl,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _checkerboardPlaceholder(imageHeight),
+          errorBuilder: (_, _, _) => _checkerboardPlaceholder(imageHeight),
         ),
       );
     }

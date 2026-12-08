@@ -5,8 +5,10 @@ import 'package:onenightfit_mobile/features/inspo/models/inspo_model.dart';
 import 'package:onenightfit_mobile/features/inspo/services/inspo_services.dart';
 import 'package:onenightfit_mobile/features/inspo/widgets/inspo_card.dart';
 import 'package:onenightfit_mobile/screens/inspo_form.dart';
+import 'package:onenightfit_mobile/widgets/app_network_image.dart';
 import 'package:onenightfit_mobile/widgets/gradient_button.dart';
 import 'package:onenightfit_mobile/features/inspo/widgets/comment_sheet.dart';
+import 'package:onenightfit_mobile/features/inspo/widgets/tagged_product_tile.dart';
 
 class InspoDetailScreen extends StatefulWidget {
   final int postId;
@@ -170,8 +172,6 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
   }
 
   Widget _buildContent(InspoPost p) {
-    final colors = Theme.of(context).colorScheme;
-
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 600),
@@ -183,16 +183,11 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
               // Gambar
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image.network(
+                child: AppNetworkImage(
                   p.imageUrl,
                   width: double.infinity,
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stack) => const SizedBox(
-                    height: 240,
-                    child: Center(
-                      child: Icon(Icons.broken_image_outlined, size: 48),
-                    ),
-                  ),
+                  placeholderHeight: 240,
                 ),
               ),
               const SizedBox(height: 8),
@@ -270,19 +265,19 @@ class _InspoDetailScreenState extends State<InspoDetailScreen> {
                       .toList(),
                 ),
               ],
-              if (p.hashtags.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: p.hashtags
-                      .map(
-                        (t) => Text(
-                          '#$t',
-                          style: TextStyle(color: colors.secondary),
-                        ),
-                      )
-                      .toList(),
+
+              if (p.products.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                Text(
+                  'Produk di outfit ini',
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
+                const SizedBox(height: 12),
+                for (final prod in p.products)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: TaggedProductTile(product: prod),
+                  ),
               ],
 
               if (_more.isNotEmpty) ...[

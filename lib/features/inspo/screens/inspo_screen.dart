@@ -11,6 +11,7 @@ import 'package:onenightfit_mobile/features/inspo/widgets/inspo_card.dart';
 import 'package:onenightfit_mobile/screens/inspo_form.dart';
 import 'package:onenightfit_mobile/widgets/gradient_button.dart';
 import 'package:onenightfit_mobile/widgets/left_drawer.dart';
+import 'package:onenightfit_mobile/widgets/app_network_image.dart';
 
 class InspoScreen extends StatefulWidget {
   const InspoScreen({super.key});
@@ -355,15 +356,7 @@ class _InspoScreenState extends State<InspoScreen> {
     );
     final url = _bannerUrl;
     if (url == null || url.isEmpty) return placeholder;
-    return Image.network(
-      url,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stack) => placeholder,
-      loadingBuilder: (context, child, progress) {
-        if (progress == null) return child;
-        return placeholder;
-      },
-    );
+    return AppNetworkImage(url, fit: BoxFit.cover);
   }
 
   Widget _buildCategories() {
