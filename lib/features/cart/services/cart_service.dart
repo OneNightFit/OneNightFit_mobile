@@ -37,6 +37,17 @@ class CartService {
     return CartSummary.fromJson(_requireMap(body, 'cart'));
   }
 
+  Future<CartSummary> addItem(String productId, {int days = 1}) async {
+    final body = await _requestBody(
+      () => _client.post(
+        Uri.parse(ApiConfig.cartItems),
+        headers: _headers(),
+        body: jsonEncode({'product_id': productId, 'days': days}),
+      ),
+    );
+    return CartSummary.fromJson(_requireMap(body, 'cart'));
+  }
+
   Future<CartSummary> updateItem(String productId, {int? days, bool? selected}) async {
     final payload = <String, dynamic>{};
     if (days != null) payload['days'] = days;
