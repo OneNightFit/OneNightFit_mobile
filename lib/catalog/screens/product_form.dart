@@ -15,7 +15,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
   final _descriptionController = TextEditingController();
   final _priceController = TextEditingController();
   final _imageController = TextEditingController();
-  String _category = 'Dresses';
+  String _category = 'women_clothing';
   String _size = 'S';
 
   @override
@@ -36,9 +36,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
       // TODO: Populate from the authenticated seller's username.
       seller: '',
       description: _descriptionController.text.trim(),
-      category: _category,
+      category: categoryLabel(_category),
+      categoryCode: _category,
       size: _size,
-      price: int.parse(_priceController.text.trim()),
+      price: double.parse(_priceController.text.trim()),
       rating: 5.0,
       imageUrl: _imageController.text.trim(),
     );
@@ -129,7 +130,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                     .map(
                       (category) => DropdownMenuItem(
                         value: category,
-                        child: Text(category),
+                        child: Text(categoryLabel(category)),
                       ),
                     )
                     .toList(),
