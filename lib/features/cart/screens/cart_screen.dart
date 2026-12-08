@@ -1,0 +1,276 @@
+import 'package:flutter/material.dart';
+import 'package:onenightfit_mobile/features/cart/models/cart_model.dart';
+import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
+import 'package:onenightfit_mobile/features/cart/widgets/cart_widgets.dart';
+import 'package:onenightfit_mobile/widgets/left_drawer.dart';
+
+class CartScreen extends StatefulWidget {
+  const CartScreen({super.key});
+
+  @override
+  State<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends State<CartScreen> {
+  final CartService _service = CartService();
+
+  CartSummary? _cart;
+  bool _loading = true;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final cart = await _service.fetchCart();
+      if (!mounted) return;
+      setState(() => _cart = cart);
+    } on CartException catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.message);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = 'Something went wrong: $e');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  /// Menjalankan satu operasi API. Respons server langsung dipakai
+  /// untuk memperbarui UI. Jika gagal, keranjang dimuat ulang dari server.
+  Future<void> _run(Future<CartSummary> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final cart = await action();
+      if (!mounted) return;
+      setState(() => _cart = cart);
+    } on CartException catch (e) {
+      if (!mounted) return;
+      _showMessage(e.message);
+      _load();
+    } catch (_) {
+      if (!mounted) return;
+      _showMessage('Something went wrong. Please try again.');
+      _load();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _changeDays(CartItem item, int days) {
+    _run(() => _service.updateItem(item.id, days: days));
+  }
+
+  void _toggleItem(CartItem item, bool selected) {
+    _run(() => _service.updateItem(item.id, selected: selected));
+  }
+
+  void _removeItem(CartItem item) {
+    _run(() => _service.removeItem(item.id));
+  }
+
+  void _toggleStore(CartStore store, bool selected) {
+    _run(() => _service.selectStore(store.slug, selected: selected));
+  }
+
+  /// Select All dikerjakan di Flutter: memanggil select-store untuk setiap toko
+  /// yang punya item tersedia, lalu memakai ringkasan terakhir dari server.
+  void _toggleAll(bool selected) {
+    final cart = _cart;
+    if (cart == null) return;
+    _run(() async {
+      CartSummary latest = cart;
+      for (final store in cart.stores) {
+        if (!store.hasAvailableItem) continue;
+        latest = await _service.selectStore(store.slug, selected: selected);
+      }
+      return latest;
+    });
+  }
+
+  void _checkout() {
+    // Checkout dikerjakan di Milestone 4.
+    _showMessage('Checkout is not available yet.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cart = _cart;
+    return Scaffold(
+      backgroundColor: CartColors.background,
+      appBar: AppBar(
+        backgroundColor: CartColors.header,
+        iconTheme: const IconThemeData(color: Colors.white),
+        title: const Text(
+          'Your Cart',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        ),
+      ),
+      drawer: const LeftDrawer(),
+      body: _buildBody(cart),
+      bottomNavigationBar:
+          cart == null || cart.isEmpty ? null : _buildSummaryBar(cart),
+    );
+  }
+
+  Widget _buildBody(CartSummary? cart) {
+    if (_loading && cart == null) {
+      return const Center(
+        child: CircularProgressIndicator(color: CartColors.accentEnd),
+      );
+    }
+    if (_error != null && cart == null) {
+      return _ErrorState(message: _error!, onRetry: _load);
+    }
+    if (cart == null || cart.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          children: const [
+            SizedBox(height: 160),
+            Center(
+              child: Text(
+                'Belum ada barang yang dimasukkan ke keranjang',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: CartColors.muted),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 16),
+        children: [
+          for (final store in cart.stores) ..._storeWidgets(store),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _storeWidgets(CartStore store) {
+    return [
+      for (final item in store.items)
+        CartItemTile(
+          store: store,
+          storeEnabled: !_busy && store.hasAvailableItem,
+          onStoreChanged: (selected) => _toggleStore(store, selected),
+          item: item,
+          busy: _busy,
+          onSelectedChanged: (selected) => _toggleItem(item, selected),
+          onDaysChanged: (days) => _changeDays(item, days),
+          onRemove: () => _removeItem(item),
+        ),
+    ];
+  }
+
+  Widget _buildSummaryBar(CartSummary cart) {
+    final selectable = cart.stores
+        .expand((store) => store.items)
+        .where((item) => item.available)
+        .length;
+    final allSelected = selectable > 0 && cart.selectedCount == selectable;
+    final someSelected = cart.selectedCount > 0 && !allSelected;
+
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        decoration: const BoxDecoration(color: CartColors.header),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                const Text(
+                  'Total',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  cart.totalDisplay,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Checkbox(
+                  value: allSelected ? true : (someSelected ? null : false),
+                  tristate: true,
+                  side: const BorderSide(color: Colors.white70, width: 1.5),
+                  activeColor: CartColors.accentEnd,
+                  checkColor: Colors.white,
+                  onChanged: selectable > 0 && !_busy
+                      ? (value) => _toggleAll(value != true)
+                      : null,
+                ),
+                const Text('Select All', style: TextStyle(color: Colors.white)),
+                const Spacer(),
+                CartGradientButton(
+                  label: 'Checkout',
+                  onPressed: cart.canCheckout && !_busy ? _checkout : null,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white),
+            ),
+            const SizedBox(height: 12),
+            CartGradientButton(label: 'Try again', onPressed: onRetry),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -3,6 +3,7 @@ import 'package:onenightfit_mobile/catalog/screens/catalog_screen.dart';
 import 'package:onenightfit_mobile/screens/menu.dart';
 import 'package:onenightfit_mobile/screens/empty_page.dart';
 import 'package:onenightfit_mobile/features/inspo/screens/inspo_screen.dart';
+import 'package:onenightfit_mobile/features/cart/screens/cart_screen.dart';
 
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
@@ -93,7 +94,12 @@ class LeftDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.shopping_cart_outlined),
             title: const Text('Cart', style: TextStyle(fontFamily: 'Manrope')),
-            onTap: () => _goTo(context, 'Cart'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => const CartScreen()),
+              );
+            },
           ),
           const Divider(),
           ListTile(

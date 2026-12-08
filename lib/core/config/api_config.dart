@@ -17,4 +17,10 @@ class ApiConfig {
   static String inspoLike(int id) => '$baseUrl/api/v1/inspo/posts/$id/like/';
   static String inspoBookmark(int id) =>
       '$baseUrl/api/v1/inspo/posts/$id/bookmark/';
+
+  static const String cart = '$baseUrl/api/v1/cart/';
+  static const String cartItems = '$baseUrl/api/v1/cart/items/';
+  static const String cartSelectStore = '$baseUrl/api/v1/cart/select-store/';
+  static const String cartCheckout = '$baseUrl/api/v1/cart/checkout/';
+  static String cartItem(String productId) => '$baseUrl/api/v1/cart/items/$productId/';
 }
