@@ -7,8 +7,8 @@ import 'package:onenightfit_mobile/features/cart/screens/cart_screen.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/catalog_screen.dart';
 import 'package:onenightfit_mobile/features/inspo/screens/inspo_screen.dart';
 import 'package:onenightfit_mobile/features/profile/screens/profile_screen.dart';
+import 'package:onenightfit_mobile/widgets/bottom_navbar.dart';
 import 'package:onenightfit_mobile/widgets/gradient_button.dart';
-import 'package:onenightfit_mobile/widgets/left_drawer.dart';
 
 class HomeAssets {
   static const rentModel = 'assets/images/whatsin-rent.png';
@@ -53,7 +53,9 @@ class _HomeScreenState extends State<HomeScreen> {
           alignment: Alignment.centerLeft,
         ),
       ),
-      drawer: const LeftDrawer(),
+      bottomNavigationBar: const BottomNavbar(
+        currentDestination: BottomNavDestination.home,
+      ),
       body: SingleChildScrollView(
         child: Stack(
           children: [

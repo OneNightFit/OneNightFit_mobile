@@ -8,6 +8,7 @@ import 'package:onenightfit_mobile/features/profile/screens/rentals_screen.dart'
 import 'package:onenightfit_mobile/features/profile/screens/shop_report_screen.dart';
 import 'package:onenightfit_mobile/features/profile/services/profile_service.dart';
 import 'package:onenightfit_mobile/features/profile/screens/my_post_screen.dart';
+import 'package:onenightfit_mobile/widgets/bottom_navbar.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -52,6 +53,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: _reloadProfile,
           ),
         ],
+      ),
+      bottomNavigationBar: const BottomNavbar(
+        currentDestination: BottomNavDestination.profile,
       ),
       body: FutureBuilder<UserProfile>(
         future: _profileFuture,

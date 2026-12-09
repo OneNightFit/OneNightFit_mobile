@@ -9,8 +9,8 @@ import 'package:onenightfit_mobile/features/inspo/screens/inspo_detail_screen.da
 import 'package:onenightfit_mobile/features/inspo/services/inspo_services.dart';
 import 'package:onenightfit_mobile/features/inspo/widgets/inspo_card.dart';
 import 'package:onenightfit_mobile/screens/inspo_form.dart';
+import 'package:onenightfit_mobile/widgets/bottom_navbar.dart';
 import 'package:onenightfit_mobile/widgets/gradient_button.dart';
-import 'package:onenightfit_mobile/widgets/left_drawer.dart';
 import 'package:onenightfit_mobile/widgets/app_network_image.dart';
 
 class InspoScreen extends StatefulWidget {
@@ -174,7 +174,9 @@ class _InspoScreenState extends State<InspoScreen> {
         title: const Text('Inspo'),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      drawer: const LeftDrawer(),
+      bottomNavigationBar: const BottomNavbar(
+        currentDestination: BottomNavDestination.inspo,
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
           final added = await Navigator.push<bool>(

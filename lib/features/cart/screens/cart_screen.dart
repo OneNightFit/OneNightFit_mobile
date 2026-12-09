@@ -6,6 +6,7 @@ import 'package:onenightfit_mobile/features/cart/widgets/cart_widgets.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/catalog_screen.dart';
 import 'package:onenightfit_mobile/features/cart/screens/checkout_screen.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
+import 'package:onenightfit_mobile/widgets/bottom_navbar.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -203,6 +204,9 @@ class _CartScreenState extends State<CartScreen> {
             ),
           ),
         ),
+        bottomNavigationBar: const BottomNavbar(
+          currentDestination: BottomNavDestination.cart,
+        ),
       );
     }
 
@@ -240,8 +244,16 @@ class _CartScreenState extends State<CartScreen> {
       ),
       body: _buildBody(cart),
       bottomNavigationBar: cart == null || cart.isEmpty
-          ? null
-          : _buildSummaryBar(cart),
+          ? const BottomNavbar(currentDestination: BottomNavDestination.cart)
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildSummaryBar(cart),
+                const BottomNavbar(
+                  currentDestination: BottomNavDestination.cart,
+                ),
+              ],
+            ),
     );
   }
 
@@ -322,6 +334,7 @@ class _CartScreenState extends State<CartScreen> {
     final someSelected = cart.selectedCount > 0 && !allSelected;
 
     return SafeArea(
+      bottom: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
         decoration: const BoxDecoration(color: CartColors.header),
