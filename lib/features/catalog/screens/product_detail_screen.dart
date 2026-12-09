@@ -3,6 +3,7 @@ import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/product_form.dart';
 import 'package:onenightfit_mobile/features/catalog/services/catalog_services.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
+import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final Product product;
@@ -18,8 +19,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final CatalogService _catalogService = CatalogService();
   late Product _product;
   String _selectedSize = 'M';
+  final CartService _cartService = CartService();
+  bool _isAddingToCart = false;
   bool _isSavingProduct = false;
   bool _isDeletingProduct = false;
+  bool _isWishlisted = false;
+  bool _isUpdatingWishlist = false;
 
   static const Color _bgColor = Color(0xFF0D000E);
   static const Color _brandPurple = Color(0xFF4F0156);
@@ -30,7 +35,35 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   void initState() {
     super.initState();
     _product = widget.product;
+    _isWishlisted = widget.product.isWishlisted;
     if (_sizes.contains(_product.size)) _selectedSize = _product.size;
+  }
+
+  Future<void> _toggleWishlist() async {
+    if (!AuthService.isLoggedIn) {
+      _showMessage('Silakan login untuk menyimpan produk ke wishlist.');
+      return;
+    }
+    if (!AuthService.isBuyer || _isUpdatingWishlist) return;
+
+    setState(() => _isUpdatingWishlist = true);
+    try {
+      final isWishlisted = await _catalogService.toggleWishlist(
+        _product.id,
+        currentlyWishlisted: _isWishlisted,
+      );
+      if (!mounted) return;
+      setState(() => _isWishlisted = isWishlisted);
+      _showMessage(
+        isWishlisted
+            ? 'Produk ditambahkan ke wishlist.'
+            : 'Produk dihapus dari wishlist.',
+      );
+    } catch (error) {
+      if (mounted) _showMessage('Wishlist gagal diperbarui: $error');
+    } finally {
+      if (mounted) setState(() => _isUpdatingWishlist = false);
+    }
   }
 
   void _handleAddToCart() {
@@ -45,8 +78,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             fontWeight: FontWeight.w500,
           ),
         ),
-      ),
-    );
+      );
+    } on CartException catch (error) {
+      if (mounted) _showMessage(error.message);
+    } catch (_) {
+      if (mounted) _showMessage('Something went wrong. Please try again.');
+    } finally {
+      if (mounted) setState(() => _isAddingToCart = false);
+    }
   }
 
   Future<void> _editProduct() async {
@@ -282,7 +321,41 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   if (AuthService.isBuyer)
                     SizedBox(
                       width: double.infinity,
-                      child: _buildAddToCartButton(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: _isUpdatingWishlist
+                                ? null
+                                : _toggleWishlist,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: const BorderSide(color: Color(0xFFE7DEE9)),
+                              padding: const EdgeInsets.symmetric(vertical: 13),
+                            ),
+                            icon: _isUpdatingWishlist
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Icon(
+                                    _isWishlisted
+                                        ? Icons.favorite
+                                        : Icons.favorite_border,
+                                  ),
+                            label: Text(
+                              _isWishlisted
+                                  ? 'Remove from wishlist'
+                                  : 'Add to wishlist',
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          _buildAddToCartButton(),
+                        ],
+                      ),
                     ),
                   if (AuthService.isSeller)
                     Row(
@@ -368,7 +441,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   Widget _buildAddToCartButton() {
     return ElevatedButton(
-      onPressed: _handleAddToCart,
+      onPressed: _isAddingToCart ? null : _handleAddToCart,
       style: ElevatedButton.styleFrom(
         backgroundColor: _unselectedSizeBg, // Warna tombol Add to Cart
         foregroundColor: Colors.white,
@@ -376,10 +449,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       ),
-      child: const Text(
-        'Add to cart',
-        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
-      ),
+      child: _isAddingToCart
+          ? const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Text(
+              'Add to cart',
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+            ),
     );
   }
 

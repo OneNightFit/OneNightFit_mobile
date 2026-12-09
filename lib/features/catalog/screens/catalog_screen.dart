@@ -101,8 +101,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
             ? 'produk ditambahkan ke wishlist'
             : 'produk dihapus dari wishlist',
       );
-    } catch (_) {
-      if (mounted) _showMessage('wishlist gagal diperbarui');
+    } catch (error) {
+      if (mounted) _showMessage('wishlist gagal diperbarui: $error');
     } finally {
       if (mounted) setState(() => _wishlistUpdatingIds.remove(product.id));
     }
@@ -122,12 +122,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   Future<void> _openProduct(Product product) async {
-    final updated = await Navigator.of(context).push<bool>(
+    await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (context) => ProductDetailScreen(product: product),
       ),
     );
-    if (updated == true && mounted) _loadProducts();
+    if (mounted) _loadProducts();
   }
 
   @override

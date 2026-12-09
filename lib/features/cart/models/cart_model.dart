@@ -87,6 +87,39 @@ class CartStore {
   }
 }
 
+class CartRecommendation {
+  const CartRecommendation({
+    required this.id,
+    required this.name,
+    required this.image,
+    required this.size,
+    required this.storeName,
+    required this.priceDisplay,
+    required this.rating,
+  });
+
+  final String id;
+  final String name;
+  final String image;
+  final String size;
+  final String storeName;
+  final String priceDisplay;
+  final double rating;
+
+  factory CartRecommendation.fromJson(Map<String, dynamic> json) {
+    final rating = json['rating'];
+    return CartRecommendation(
+      id: _toStr(json['id']),
+      name: _toStr(json['name']),
+      image: _toStr(json['image']),
+      size: _toStr(json['size']),
+      storeName: _toStr(json['store_name']),
+      priceDisplay: _toStr(json['price_display']),
+      rating: rating is num ? rating.toDouble() : 0,
+    );
+  }
+}
+
 class CartSummary {
   const CartSummary({
     required this.stores,
@@ -95,6 +128,7 @@ class CartSummary {
     required this.selectedCount,
     required this.itemCount,
     required this.canCheckout,
+    this.recommendations = const [],
   });
 
   final List<CartStore> stores;
@@ -103,11 +137,13 @@ class CartSummary {
   final int selectedCount;
   final int itemCount;
   final bool canCheckout;
+  final List<CartRecommendation> recommendations;
 
   bool get isEmpty => itemCount == 0;
 
   factory CartSummary.fromJson(Map<String, dynamic> json) {
     final rawStores = (json['stores'] as List?) ?? const [];
+    final rawRecommendations = (json['recommendations'] as List?) ?? const [];
     return CartSummary(
       stores: rawStores
           .map((e) => CartStore.fromJson(e as Map<String, dynamic>))
@@ -117,6 +153,9 @@ class CartSummary {
       selectedCount: _toInt(json['selected_count']),
       itemCount: _toInt(json['item_count']),
       canCheckout: json['can_checkout'] == true,
+      recommendations: rawRecommendations
+          .map((e) => CartRecommendation.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 }

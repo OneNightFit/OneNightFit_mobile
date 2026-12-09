@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/cart/models/cart_model.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 import 'package:onenightfit_mobile/features/cart/widgets/cart_widgets.dart';
@@ -133,12 +134,27 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       appBar: AppBar(
         backgroundColor: CartColors.header,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
-          'Checkout',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        title: ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (bounds) => const LinearGradient(
+            colors: [AppColors.purple1, Colors.white],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ).createShader(bounds),
+          child: const Text(
+            'Checkout',
+            style: TextStyle(
+              color: Colors.white,
+              fontFamily: 'InstrumentSerif',
+              fontSize: 26,
+              fontWeight: FontWeight.w400,
+              letterSpacing: 1.2,
+            ),
+          ),
         ),
       ),
       body: _buildBody(),
+      bottomNavigationBar: _buildBottomBar(),
     );
   }
 
@@ -164,9 +180,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
       );
     }
-
-    final missing = _missingChoice(checkout);
-    final canSubmit = missing == null && !_submitting;
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
@@ -194,51 +207,76 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           enabled: !_submitting,
           onPaymentChanged: (value) => setState(() => _payment = value),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Column(
-            children: [
-              canSubmit
-                  ? CartGradientButton(
-                      label: 'Checkout',
-                      onPressed: () => _submit(checkout),
-                    )
-                  : _DisabledButton(
-                      label: _submitting ? 'Processing...' : 'Checkout',
-                    ),
-              if (missing != null && !_submitting) ...[
-                const SizedBox(height: 10),
-                Text(
-                  missing,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: CartColors.warning, fontSize: 13),
-                ),
-              ],
-            ],
-          ),
-        ),
       ],
+    );
+  }
+
+  Widget? _buildBottomBar() {
+    final checkout = _checkout;
+    if (_loading || checkout == null || checkout.isEmpty) return null;
+
+    final missing = _missingChoice(checkout);
+    final canSubmit = missing == null && !_submitting;
+
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        decoration: const BoxDecoration(color: CartColors.header),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (missing != null && !_submitting) ...[
+              Text(
+                missing,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: CartColors.warning, fontSize: 13),
+              ),
+              const SizedBox(height: 10),
+            ],
+            _FullWidthButton(
+              label: _submitting ? 'Processing...' : 'Checkout',
+              onPressed: canSubmit ? () => _submit(checkout) : null,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
 
-/// Tombol checkout saat belum bisa ditekan: ungu redup, tanpa gradasi.
-class _DisabledButton extends StatelessWidget {
-  const _DisabledButton({required this.label});
+/// Tombol lebar penuh: gradasi saat aktif, ungu redup saat belum bisa ditekan.
+class _FullWidthButton extends StatelessWidget {
+  const _FullWidthButton({required this.label, required this.onPressed});
 
   final String label;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-      color: const Color(0xFF4A1A58),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: Color(0x99FFFFFF),
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
+    final enabled = onPressed != null;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: enabled ? CartColors.gradient : null,
+        color: enabled ? null : const Color(0xFF4A1A58),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Center(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: enabled ? Colors.white : const Color(0x99FFFFFF),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -372,13 +410,14 @@ class _StoreCard extends StatelessWidget {
                   child: Image.network(
                     item.image,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => const ColoredBox(
-                      color: Color(0xFF3A1450),
-                      child: Icon(
-                        Icons.image_not_supported_outlined,
-                        color: Colors.white54,
-                      ),
-                    ),
+                    errorBuilder: (context, error, stackTrace) =>
+                        const ColoredBox(
+                          color: Color(0xFF3A1450),
+                          child: Icon(
+                            Icons.image_not_supported_outlined,
+                            color: Colors.white54,
+                          ),
+                        ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -407,12 +446,18 @@ class _StoreCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         '${item.days} day(s) | Subtotal ${item.subtotalDisplay}',
-                        style: const TextStyle(color: CartColors.muted, fontSize: 12),
+                        style: const TextStyle(
+                          color: CartColors.muted,
+                          fontSize: 12,
+                        ),
                       ),
                       if (item.size.isNotEmpty)
                         Text(
                           'Size ${item.size}',
-                          style: const TextStyle(color: CartColors.muted, fontSize: 12),
+                          style: const TextStyle(
+                            color: CartColors.muted,
+                            fontSize: 12,
+                          ),
                         ),
                     ],
                   ),
@@ -440,8 +485,7 @@ class _StoreCard extends StatelessWidget {
           const SizedBox(height: 8),
           _OptionTile(
             title: 'Delivery',
-            subtitle:
-                'Shipping is arranged by the buyer. We recommend using an online driver app such as Gojek or Grab.',
+            subtitle: 'Shipping is arranged by the buyer. We recommend using an online driver app such as Gojek or Grab.',
             selected: shipping == 'delivery',
             enabled: enabled,
             onTap: () => onShippingChanged('delivery'),
@@ -502,7 +546,10 @@ class _SummaryCard extends StatelessWidget {
                         item.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 14),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                     Text(
