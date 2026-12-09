@@ -3,7 +3,6 @@ import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/product_form.dart';
 import 'package:onenightfit_mobile/features/catalog/services/catalog_services.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
-import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final Product product;
@@ -19,8 +18,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final CatalogService _catalogService = CatalogService();
   late Product _product;
   String _selectedSize = 'M';
-  final CartService _cartService = CartService();
-  bool _isAddingToCart = false;
   bool _isSavingProduct = false;
   bool _isDeletingProduct = false;
   bool _isWishlisted = false;
@@ -67,25 +64,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   void _handleAddToCart() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: _brandPurple,
-        behavior: SnackBarBehavior.floating,
-        content: Text(
-          '${_product.name} (Size $_selectedSize) added to cart',
-          style: const TextStyle(
-            color: _textPrimary,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      );
-    } on CartException catch (error) {
-      if (mounted) _showMessage(error.message);
-    } catch (_) {
-      if (mounted) _showMessage('Something went wrong. Please try again.');
-    } finally {
-      if (mounted) setState(() => _isAddingToCart = false);
+    if (!AuthService.isLoggedIn) {
+      _showMessage('Silakan login untuk menambahkan produk ke keranjang.');
+      return;
     }
+
+    if (!AuthService.isBuyer) return;
+
+    _showMessage(
+      '${_product.name} (Size $_selectedSize) dipilih untuk ditambahkan ke keranjang.',
+    );
   }
 
   Future<void> _editProduct() async {
@@ -177,16 +165,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Product Image / Placeholder Area
             _buildProductImage(context),
 
-            // Product Details Content
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 22, 24, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Category
                   Text(
                     _product.category.toUpperCase(),
                     style: const TextStyle(
@@ -198,7 +183,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   const SizedBox(height: 8),
 
-                  // Product Name
+
                   Text(
                     _product.name,
                     style: const TextStyle(
@@ -441,7 +426,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   Widget _buildAddToCartButton() {
     return ElevatedButton(
-      onPressed: _isAddingToCart ? null : _handleAddToCart,
+      onPressed: _handleAddToCart,
       style: ElevatedButton.styleFrom(
         backgroundColor: _unselectedSizeBg, // Warna tombol Add to Cart
         foregroundColor: Colors.white,
@@ -449,16 +434,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       ),
-      child: _isAddingToCart
-          ? const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : const Text(
-              'Add to cart',
-              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
-            ),
+      child: const Text(
+        'Add to cart',
+        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+      ),
     );
   }
 
