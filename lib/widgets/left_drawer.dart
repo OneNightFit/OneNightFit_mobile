@@ -12,13 +12,6 @@ import 'package:onenightfit_mobile/features/cart/screens/cart_screen.dart';
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
 
-  void _goTo(BuildContext context, String title) {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => EmptyPage(title: title)),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
