@@ -27,8 +27,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
   String? _error;
 
   static const Color _bgColor = AppColors.primary900;
-  static const Color _brandPurple = AppColors.primary500;
-  static const Color _unselectedSizeBg = AppColors.primary700;
   static const Color _textPrimary = AppColors.neutral0;
   static const Color _textSecondary = AppColors.neutral300;
 
