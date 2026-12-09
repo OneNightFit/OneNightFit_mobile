@@ -66,7 +66,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
   }
 
-  void _handleAddToCart() {
+  Future<void> _handleAddToCart() async {
+  setState(() => _isAddingToCart = true);
+  try {
+    await _cartService.addItem(_product.id, size: _selectedSize);
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: _brandPurple,
@@ -78,15 +82,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             fontWeight: FontWeight.w500,
           ),
         ),
-      );
-    } on CartException catch (error) {
-      if (mounted) _showMessage(error.message);
-    } catch (_) {
-      if (mounted) _showMessage('Something went wrong. Please try again.');
-    } finally {
-      if (mounted) setState(() => _isAddingToCart = false);
-    }
+      ),
+    );
+  } on CartException catch (error) {
+    if (mounted) _showMessage(error.message);
+  } catch (_) {
+    if (mounted) _showMessage('Something went wrong. Please try again.');
+  } finally {
+    if (mounted) setState(() => _isAddingToCart = false);
   }
+}
 
   Future<void> _editProduct() async {
     if (_isSavingProduct || _isDeletingProduct) return;
