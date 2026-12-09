@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/auth/widgets/auth_widget.dart';
-import 'package:onenightfit_mobile/features/profile/models/rental_model.dart';
-import 'package:onenightfit_mobile/features/profile/services/profile_service.dart';
+import 'package:onenightfit_mobile/features/cart/models/rental_history_model.dart';
+import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
+import 'package:onenightfit_mobile/features/cart/services/rental_history_service.dart';
 
 class RentalsScreen extends StatefulWidget {
   const RentalsScreen({super.key});
@@ -12,32 +14,41 @@ class RentalsScreen extends StatefulWidget {
 }
 
 class _RentalsScreenState extends State<RentalsScreen> {
-  late Future<List<RentalRecord>> _rentalsFuture;
+  final RentalHistoryService _service = RentalHistoryService();
+  late Future<RentalHistoryResult> _future;
 
   @override
   void initState() {
     super.initState();
-    _rentalsFuture = ProfileService.getRentals();
+    _future = _service.fetchRentals();
   }
 
   Future<void> _refresh() async {
     setState(() {
-      _rentalsFuture = ProfileService.getRentals();
+      _future = _service.fetchRentals();
     });
-    await _rentalsFuture;
+    await _future;
+  }
+
+  String _statusLabel(String status, bool isSeller) {
+    switch (status) {
+      case 'pending':
+        return isSeller ? 'Menunggu persetujuan' : 'Menunggu persetujuan seller';
+      case 'approved':
+        return 'Sedang disewa';
+      case 'returned':
+        return 'Dikembalikan';
+      default:
+        return status;
+    }
   }
 
   Color _statusColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'active':
+    switch (status) {
       case 'approved':
         return AppColors.orange4;
       case 'returned':
-      case 'completed':
         return AppColors.purple1;
-      case 'cancelled':
-      case 'rejected':
-        return Colors.redAccent;
       default:
         return AppColors.orange3;
     }
@@ -45,10 +56,16 @@ class _RentalsScreenState extends State<RentalsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!AuthService.isLoggedIn) {
+      return const Scaffold(
+        body: Center(child: Text('Silakan login untuk melihat riwayat rental.')),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Rentals')),
-      body: FutureBuilder<List<RentalRecord>>(
-        future: _rentalsFuture,
+      body: FutureBuilder<RentalHistoryResult>(
+        future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
@@ -57,6 +74,8 @@ class _RentalsScreenState extends State<RentalsScreen> {
           }
 
           if (snapshot.hasError) {
+            final error = snapshot.error;
+            final message = error is CartException ? error.message : error.toString();
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -64,7 +83,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      snapshot.error.toString(),
+                      message,
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: AppColors.orange1),
                     ),
@@ -76,7 +95,10 @@ class _RentalsScreenState extends State<RentalsScreen> {
             );
           }
 
-          final rentals = snapshot.data ?? [];
+          final result = snapshot.data!;
+          final isSeller = result.isSeller;
+          final rentals = result.rentals;
+
           return RefreshIndicator(
             color: AppColors.orange4,
             onRefresh: _refresh,
@@ -86,32 +108,34 @@ class _RentalsScreenState extends State<RentalsScreen> {
                 Row(
                   children: [
                     Text(
-                      'Your ',
+                      isSeller ? 'Rentals of ' : 'Your ',
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                     OnfGradientText(
-                      'Rentals',
+                      isSeller ? 'your products' : 'Rentals',
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
                 if (rentals.isEmpty)
-                  const OnfPanel(
+                  OnfPanel(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 20),
+                      padding: const EdgeInsets.symmetric(vertical: 20),
                       child: Center(
                         child: Text(
-                          'No rental history yet. Browse our catalog to rent your first outfit!',
+                          isSeller
+                              ? 'No rentals of your products yet.'
+                              : 'No rental history yet. Browse our catalog to rent your first outfit!',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: AppColors.gray1),
+                          style: const TextStyle(color: AppColors.gray1),
                         ),
                       ),
                     ),
                   )
                 else
                   ...rentals.map((r) {
-                    final badgeColor = _statusColor(r.status);
+                    final color = _statusColor(r.status);
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: OnfPanel(
@@ -121,58 +145,72 @@ class _RentalsScreenState extends State<RentalsScreen> {
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(
-                                  child: Text(
-                                    r.itemName,
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.orange0,
+                                if (r.image.isNotEmpty)
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: SizedBox(
+                                      width: 64,
+                                      height: 80,
+                                      child: Image.network(r.image, fit: BoxFit.cover),
                                     ),
+                                  ),
+                                if (r.image.isNotEmpty) const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        r.productName,
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.orange0,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        isSeller
+                                            ? 'Penyewa: ${r.renterName ?? '-'}'
+                                            : r.storeName,
+                                        style: const TextStyle(color: AppColors.gray1, fontSize: 12),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 4,
-                                  ),
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: badgeColor.withValues(alpha: 0.16),
+                                    color: color.withValues(alpha: 0.16),
                                     borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: badgeColor),
+                                    border: Border.all(color: color),
                                   ),
                                   child: Text(
-                                    r.status.toUpperCase(),
+                                    _statusLabel(r.status, isSeller),
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
-                                      color: badgeColor,
+                                      color: color,
                                     ),
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 8),
-                            if (r.startDate != null || r.endDate != null)
-                              Text(
-                                'Period: ${r.startDate ?? "-"} → ${r.endDate ?? "-"}'
-                                '${r.rentalDays != null ? " (${r.rentalDays} days)" : ""}',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.gray1,
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Text('${r.days} hari', style: const TextStyle(color: AppColors.gray1, fontSize: 12)),
+                                const SizedBox(width: 12),
+                                Text(r.rentalDate, style: const TextStyle(color: AppColors.gray1, fontSize: 12)),
+                                const Spacer(),
+                                Text(
+                                  r.totalDisplay,
+                                  style: const TextStyle(
+                                    color: AppColors.orange0,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                            if (r.totalPrice != null) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                'Total: Rp ${r.totalPrice!.toStringAsFixed(0)}',
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.orange3,
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ],
                         ),
                       ),
