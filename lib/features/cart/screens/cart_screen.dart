@@ -279,7 +279,7 @@ class _CartScreenState extends State<CartScreen> {
                   activeColor: CartColors.accentEnd,
                   checkColor: Colors.white,
                   onChanged: selectable > 0 && !_busy
-                      ? (value) => _toggleAll(value != true)
+                      ? (_) => _toggleAll(!allSelected)
                       : null,
                 ),
                 const Text('Select All', style: TextStyle(color: Colors.white)),
