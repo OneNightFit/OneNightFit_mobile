@@ -23,6 +23,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   bool _isAddingToCart = false;
   bool _isSavingProduct = false;
   bool _isDeletingProduct = false;
+  bool _isWishlisted = false;
+  bool _isUpdatingWishlist = false;
 
   static const Color _bgColor = Color(0xFF0D000E);
   static const Color _brandPurple = Color(0xFF4F0156);
@@ -33,25 +35,47 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   void initState() {
     super.initState();
     _product = widget.product;
+    _isWishlisted = widget.product.isWishlisted;
     if (_sizes.contains(_product.size)) _selectedSize = _product.size;
   }
 
-  Future<void> _handleAddToCart() async {
-    if (_isAddingToCart) return;
-    setState(() => _isAddingToCart = true);
+  Future<void> _toggleWishlist() async {
+    if (!AuthService.isLoggedIn) {
+      _showMessage('Silakan login untuk menyimpan produk ke wishlist.');
+      return;
+    }
+    if (!AuthService.isBuyer || _isUpdatingWishlist) return;
+
+    setState(() => _isUpdatingWishlist = true);
     try {
-      await _cartService.addItem(_product.id, size: _selectedSize);
+      final isWishlisted = await _catalogService.toggleWishlist(
+        _product.id,
+        currentlyWishlisted: _isWishlisted,
+      );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: _brandPurple,
-          behavior: SnackBarBehavior.floating,
-          content: Text(
-            '${_product.name} (Size $_selectedSize) added to cart',
-            style: const TextStyle(
-              color: _textPrimary,
-              fontWeight: FontWeight.w500,
-            ),
+      setState(() => _isWishlisted = isWishlisted);
+      _showMessage(
+        isWishlisted
+            ? 'Produk ditambahkan ke wishlist.'
+            : 'Produk dihapus dari wishlist.',
+      );
+    } catch (error) {
+      if (mounted) _showMessage('Wishlist gagal diperbarui: $error');
+    } finally {
+      if (mounted) setState(() => _isUpdatingWishlist = false);
+    }
+  }
+
+  void _handleAddToCart() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: _brandPurple,
+        behavior: SnackBarBehavior.floating,
+        content: Text(
+          '${_product.name} (Size $_selectedSize) added to cart',
+          style: const TextStyle(
+            color: _textPrimary,
+            fontWeight: FontWeight.w500,
           ),
         ),
       );
@@ -297,7 +321,41 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   if (AuthService.isBuyer)
                     SizedBox(
                       width: double.infinity,
-                      child: _buildAddToCartButton(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: _isUpdatingWishlist
+                                ? null
+                                : _toggleWishlist,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: const BorderSide(color: Color(0xFFE7DEE9)),
+                              padding: const EdgeInsets.symmetric(vertical: 13),
+                            ),
+                            icon: _isUpdatingWishlist
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Icon(
+                                    _isWishlisted
+                                        ? Icons.favorite
+                                        : Icons.favorite_border,
+                                  ),
+                            label: Text(
+                              _isWishlisted
+                                  ? 'Remove from wishlist'
+                                  : 'Add to wishlist',
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          _buildAddToCartButton(),
+                        ],
+                      ),
                     ),
                   if (AuthService.isSeller)
                     Row(
