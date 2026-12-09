@@ -20,6 +20,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   late Product _product;
   String _selectedSize = 'M';
   final CartService _cartService = CartService();
+  bool _isAddingToCart = false;
   bool _isSavingProduct = false;
   bool _isDeletingProduct = false;
   bool _isWishlisted = false;
@@ -182,13 +183,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Product Image / Placeholder Area
             _buildProductImage(context),
 
+            // Product Details Content
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 22, 24, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Category
                   Text(
                     _product.category.toUpperCase(),
                     style: const TextStyle(
@@ -200,6 +204,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   const SizedBox(height: 8),
 
+                  // Product Name
                   Text(
                     _product.name,
                     style: const TextStyle(
@@ -442,7 +447,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   Widget _buildAddToCartButton() {
     return ElevatedButton(
-      onPressed: _handleAddToCart,
+      onPressed: _isAddingToCart ? null : _handleAddToCart,
       style: ElevatedButton.styleFrom(
         backgroundColor: _unselectedSizeBg, // Warna tombol Add to Cart
         foregroundColor: Colors.white,
@@ -450,10 +455,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       ),
-      child: const Text(
-        'Add to cart',
-        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
-      ),
+      child: _isAddingToCart
+          ? const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Text(
+              'Add to cart',
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+            ),
     );
   }
 

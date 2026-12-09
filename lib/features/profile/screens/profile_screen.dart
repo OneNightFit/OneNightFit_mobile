@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/features/auth/screens/login_screen.dart';
+import 'package:onenightfit_mobile/features/catalog/screens/my_wishlist_screen.dart';
 import 'package:onenightfit_mobile/features/profile/models/profile_model.dart';
 import 'package:onenightfit_mobile/features/profile/screens/change_password_screen.dart';
 import 'package:onenightfit_mobile/features/profile/screens/edit_profile_screen.dart';
@@ -255,7 +256,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 );
               },
             )
-          else
+          else ...[
             ListTile(
               leading: const Icon(Icons.shopping_bag_outlined),
               title: const Text('My Rentals'),
@@ -268,6 +269,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 );
               },
             ),
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.favorite_border),
+              title: const Text('My Wishlist'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const MyWishlistScreen()),
+                );
+              },
+            ),
+          ],
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.grid_view_outlined),
+            title: const Text('My Post'),
+            subtitle: const Text('Lihat dan kelola postingan inspo kamu'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const MyPostsScreen()),
+              );
+            },
+          ),
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.grid_view_outlined),
