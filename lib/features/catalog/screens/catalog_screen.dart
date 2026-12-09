@@ -5,6 +5,7 @@ import 'package:onenightfit_mobile/features/catalog/screens/product_detail_scree
 import 'package:onenightfit_mobile/features/catalog/screens/product_form.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/my_wishlist_screen.dart';
 import 'package:onenightfit_mobile/features/catalog/widgets/product_grid.dart';
+import 'package:onenightfit_mobile/features/catalog/widgets/catalog_notification.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/widgets/bottom_navbar.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
@@ -90,7 +91,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   Future<void> _toggleFavorite(Product product) async {
     if (!AuthService.isLoggedIn) {
-      _showMessage('anda harus login terlebih dahulu');
+      _showMessage('Login terlebih dahulu untuk menambahkan produk ke wishlist.');
       return;
     }
     if (AuthService.isSeller || _wishlistUpdatingIds.contains(product.id)) {
@@ -125,9 +126,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showCatalogNotification(context, message);
   }
 
   Future<void> _openWishlist() async {
@@ -171,16 +170,18 @@ class _CatalogScreenState extends State<CatalogScreen> {
     return Scaffold(
       backgroundColor: _bgColor,
       appBar: AppBar(
-        backgroundColor: AppColors.primary700,
+        centerTitle: true,
+        backgroundColor: AppColors.primary800,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: _textPrimary),
         title: const Text(
-          'OneNightFit',
+          'Catalog',
           style: TextStyle(
             color: _textPrimary,
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
+            fontSize: 22,
+            fontWeight: FontWeight.w500,
+            fontFamily: 'InstrumentSerif',
             letterSpacing: 0.2,
           ),
         ),
@@ -224,15 +225,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 17, 20, 0),
+              padding: const EdgeInsets.fromLTRB(40, 40, 40, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Catalog',
+                    'Browse the latest outfits',
                     style: TextStyle(
-                      color: _textPrimary,
+                      color: AppColors.secondary50,
                       fontFamily: 'InstrumentSerif',
+                      fontStyle: FontStyle.italic,
                       fontSize: 36,
                       height: 1.1,
                       fontWeight: FontWeight.w500,
@@ -258,8 +260,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       fontSize: 14,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Search outfits, brands...',
-                      hintStyle: const TextStyle(color: Color(0xFF8B7F8F)),
+                      hintText: 'Search outfits...',
+                      hintStyle: const TextStyle(color: AppColors.primary800),
                       prefixIcon: const Icon(
                         Icons.search_rounded,
                         color: AppColors.primary800,
@@ -272,11 +274,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 setState(() {});
                               },
                               icon: const Icon(Icons.close_rounded),
-                              color: const Color(0xFF665A6D),
+                              color: AppColors.primary900,
                               tooltip: 'Clear search',
                             ),
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: AppColors.primary50,
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -318,17 +320,17 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               setState(() => _selectedCategory = category),
                           labelStyle: TextStyle(
                             color: isSelected
-                                ? Colors.white
-                                : const Color(0xFF665A6D),
+                                ? AppColors.primary50
+                                : AppColors.primary700,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
-                          backgroundColor: Colors.white,
-                          selectedColor: const Color(0xFF4A2852),
+                          backgroundColor: AppColors.primary50,
+                          selectedColor: AppColors.primary700,
                           side: BorderSide(
                             color: isSelected
-                                ? const Color(0xFF4A2852)
-                                : const Color(0xFFE7DEE9),
+                                ? AppColors.primary700
+                                : AppColors.primary50,
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(22),
