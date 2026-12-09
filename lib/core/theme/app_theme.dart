@@ -110,6 +110,13 @@ class AppTheme {
         ),
       ),
       drawerTheme: const DrawerThemeData(backgroundColor: AppColors.primary900),
+
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: AppColors.secondary300,
+        selectionColor: AppColors.primary300.withValues(alpha: 0.35),
+        selectionHandleColor: AppColors.secondary300,
+      ),
+      
       inputDecorationTheme: InputDecorationTheme(
         labelStyle: const TextStyle(color: AppColors.secondary100),
         floatingLabelStyle: const TextStyle(color: AppColors.secondary300),
