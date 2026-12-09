@@ -19,12 +19,15 @@ class SellerReportSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Earnings', style: TextStyle(color: AppColors.gray1, fontSize: 12)),
+              const Text(
+                'Earnings',
+                style: TextStyle(color: AppColors.neutral300, fontSize: 12),
+              ),
               const SizedBox(height: 4),
               Text(
                 report.totalEarningsDisplay,
                 style: const TextStyle(
-                  color: AppColors.orange0,
+                  color: AppColors.secondary0,
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                 ),
@@ -51,7 +54,7 @@ class SellerReportSection extends StatelessWidget {
                 const SizedBox(height: 16),
                 const Text(
                   'Item terlaris',
-                  style: TextStyle(color: AppColors.gray1, fontSize: 12),
+                  style: TextStyle(color: AppColors.neutral300, fontSize: 12),
                 ),
                 const SizedBox(height: 6),
                 ...report.topItems.map(
@@ -64,10 +67,13 @@ class SellerReportSection extends StatelessWidget {
                             t.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: AppColors.orange0),
+                            style: const TextStyle(color: AppColors.secondary0),
                           ),
                         ),
-                        Text('${t.rentals}x', style: const TextStyle(color: AppColors.gray1)),
+                        Text(
+                          '${t.rentals}x',
+                          style: const TextStyle(color: AppColors.neutral300),
+                        ),
                       ],
                     ),
                   ),
@@ -86,8 +92,17 @@ class SellerReportSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$value', style: const TextStyle(color: AppColors.orange0, fontWeight: FontWeight.w700)),
-          Text(label, style: const TextStyle(color: AppColors.gray1, fontSize: 11)),
+          Text(
+            '$value',
+            style: const TextStyle(
+              color: AppColors.secondary0,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(
+            label,
+            style: const TextStyle(color: AppColors.neutral300, fontSize: 11),
+          ),
         ],
       ),
     );
@@ -105,18 +120,21 @@ class SellerReportSection extends StatelessWidget {
               bar.amountDisplay,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.gray1, fontSize: 9),
+              style: const TextStyle(color: AppColors.neutral300, fontSize: 9),
             ),
             const SizedBox(height: 4),
             Container(
               height: height < 4 ? 4 : height,
               decoration: BoxDecoration(
-                color: AppColors.orange3,
+                color: AppColors.secondary300,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
             const SizedBox(height: 4),
-            Text(bar.label, style: const TextStyle(color: AppColors.gray1, fontSize: 10)),
+            Text(
+              bar.label,
+              style: const TextStyle(color: AppColors.neutral300, fontSize: 10),
+            ),
           ],
         ),
       ),

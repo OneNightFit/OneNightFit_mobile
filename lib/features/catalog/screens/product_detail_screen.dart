@@ -4,7 +4,6 @@ import 'package:onenightfit_mobile/features/catalog/screens/product_form.dart';
 import 'package:onenightfit_mobile/features/catalog/services/catalog_services.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
-import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final Product product;
@@ -21,13 +20,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final CartService _cartService = CartService();
   late Product _product;
   String _selectedSize = 'M';
-  final CartService _cartService = CartService();
   bool _isAddingToCart = false;
   bool _isSavingProduct = false;
   bool _isDeletingProduct = false;
   bool _isWishlisted = false;
   bool _isUpdatingWishlist = false;
-  bool _isAddingToCart = false;
 
   static const Color _bgColor = Color(0xFF0D000E);
   static const Color _brandPurple = Color(0xFF4F0156);
