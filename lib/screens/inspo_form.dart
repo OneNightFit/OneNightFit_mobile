@@ -338,17 +338,17 @@ class _InspoFormPageState extends State<InspoFormPage> {
                         c,
                         style: TextStyle(
                           color: selected
-                              ? AppColors.purple8
-                              : AppColors.orange0,
+                              ? AppColors.primary800
+                              : AppColors.secondary0,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       selected: selected,
                       showCheckmark: true,
-                      checkmarkColor: AppColors.purple8,
+                      checkmarkColor: AppColors.primary800,
                       backgroundColor: Colors.transparent,
-                      selectedColor: AppColors.orange0,
-                      side: const BorderSide(color: AppColors.purple2),
+                      selectedColor: AppColors.secondary0,
+                      side: const BorderSide(color: AppColors.primary200),
                       onSelected: (value) {
                         setState(() {
                           if (value) {
@@ -393,7 +393,7 @@ class _InspoFormPageState extends State<InspoFormPage> {
                       TextSpan(
                         text: '(Optional, maks. 10)',
                         style: TextStyle(
-                          color: AppColors.gray4,
+                          color: AppColors.neutral400,
                           fontWeight: FontWeight.normal,
                         ),
                       ),
@@ -411,8 +411,8 @@ class _InspoFormPageState extends State<InspoFormPage> {
                       child: OutlinedButton(
                         onPressed: _pickProducts,
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.orange0,
-                          side: const BorderSide(color: AppColors.orange0),
+                          foregroundColor: AppColors.secondary0,
+                          side: const BorderSide(color: AppColors.secondary0),
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
@@ -443,7 +443,7 @@ class _InspoFormPageState extends State<InspoFormPage> {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              deleteIconColor: AppColors.orange0,
+                              deleteIconColor: AppColors.secondary0,
                               onDeleted: () {
                                 setState(() {
                                   _taggedProducts.remove(p);
@@ -467,8 +467,8 @@ class _InspoFormPageState extends State<InspoFormPage> {
                     OutlinedButton(
                       onPressed: () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.orange0,
-                        side: const BorderSide(color: AppColors.orange0),
+                        foregroundColor: AppColors.secondary0,
+                        side: const BorderSide(color: AppColors.secondary0),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24,
                           vertical: 12,

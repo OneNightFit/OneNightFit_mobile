@@ -126,12 +126,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message), backgroundColor: AppColors.purple6),
+        SnackBar(content: Text(e.message), backgroundColor: AppColors.primary600),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$e'), backgroundColor: AppColors.purple6),
+        SnackBar(content: Text('$e'), backgroundColor: AppColors.primary600),
       );
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -248,13 +248,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.orange1,
+                            color: AppColors.secondary100,
                           ),
                         ),
                         const SizedBox(height: 14),
                         DropdownButtonFormField<String>(
                           initialValue: _selectedSize,
-                          dropdownColor: AppColors.purple9,
+                          dropdownColor: AppColors.primary900,
                           decoration: const InputDecoration(
                             labelText: 'Clothing Size',
                           ),
@@ -307,7 +307,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.orange1,
+                            color: AppColors.secondary100,
                           ),
                         ),
                         const SizedBox(height: 8),

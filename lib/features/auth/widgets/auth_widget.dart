@@ -48,7 +48,7 @@ class OnfGradientButton extends StatelessWidget {
             width: 24,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              color: AppColors.orange4,
+              color: AppColors.secondary400,
             ),
           ),
         ),
@@ -80,10 +80,10 @@ class OnfPanel extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: AppColors.purple9,
+        color: AppColors.primary900,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.purple3.withValues(alpha: 0.35),
+          color: AppColors.primary300.withValues(alpha: 0.35),
         ),
       ),
       child: child,
@@ -100,12 +100,12 @@ class OnfTaglineHeader extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.purple8, AppColors.purple9],
+          colors: [AppColors.primary800, AppColors.primary900],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.purple3.withValues(alpha: 0.4)),
+        border: Border.all(color: AppColors.primary300.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,7 +123,7 @@ class OnfTaglineHeader extends StatelessWidget {
             'Tired of the clothes in your closet?\n'
             'Whatever your fashion dilemma, OneNightFit has the solution!',
             style: TextStyle(
-              color: AppColors.orange1,
+              color: AppColors.secondary100,
               fontSize: 13,
               height: 1.45,
             ),

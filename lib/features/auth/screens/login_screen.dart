@@ -47,7 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString().replaceFirst('Exception: ', '')),
-          backgroundColor: AppColors.purple6,
+          backgroundColor: AppColors.primary600,
         ),
       );
     } finally {
@@ -83,7 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: _usernameController,
                         decoration: const InputDecoration(
                           labelText: 'Username',
-                          prefixIcon: Icon(Icons.person_outline, color: AppColors.orange3),
+                          prefixIcon: Icon(Icons.person_outline, color: AppColors.secondary300),
                         ),
                         textInputAction: TextInputAction.next,
                         validator: (v) => (v == null || v.trim().isEmpty)
@@ -96,13 +96,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         obscureText: _obscurePassword,
                         decoration: InputDecoration(
                           labelText: 'Password',
-                          prefixIcon: const Icon(Icons.lock_outline, color: AppColors.orange3),
+                          prefixIcon: const Icon(Icons.lock_outline, color: AppColors.secondary300),
                           suffixIcon: IconButton(
                             icon: Icon(
                               _obscurePassword
                                   ? Icons.visibility_off
                                   : Icons.visibility,
-                              color: AppColors.orange1,
+                              color: AppColors.secondary100,
                             ),
                             onPressed: () => setState(
                               () => _obscurePassword = !_obscurePassword,
@@ -126,7 +126,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         children: [
                           const Text(
                             "Don't have an account? ",
-                            style: TextStyle(color: AppColors.gray1),
+                            style: TextStyle(color: AppColors.neutral100),
                           ),
                           TextButton(
                             onPressed: _isLoading
