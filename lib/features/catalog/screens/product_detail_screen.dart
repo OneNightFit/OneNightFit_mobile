@@ -3,6 +3,7 @@ import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/catalog_screen.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/product_form.dart';
 import 'package:onenightfit_mobile/features/catalog/services/catalog_services.dart';
+import 'package:onenightfit_mobile/features/catalog/widgets/catalog_notification.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
@@ -165,9 +166,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showCatalogNotification(context, message);
   }
 
   @override

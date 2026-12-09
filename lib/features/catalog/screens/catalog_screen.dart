@@ -5,6 +5,7 @@ import 'package:onenightfit_mobile/features/catalog/screens/product_detail_scree
 import 'package:onenightfit_mobile/features/catalog/screens/product_form.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/my_wishlist_screen.dart';
 import 'package:onenightfit_mobile/features/catalog/widgets/product_grid.dart';
+import 'package:onenightfit_mobile/features/catalog/widgets/catalog_notification.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/widgets/bottom_navbar.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
@@ -125,9 +126,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showCatalogNotification(context, message);
   }
 
   Future<void> _openWishlist() async {
