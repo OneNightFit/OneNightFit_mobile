@@ -3,6 +3,7 @@ import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/catalog_screen.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/product_form.dart';
 import 'package:onenightfit_mobile/features/catalog/services/catalog_services.dart';
+import 'package:onenightfit_mobile/features/catalog/widgets/catalog_notification.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
@@ -83,7 +84,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
           content: Text(
             '${_product.name} (Size $_selectedSize) has been added to your cart.',
-            style: const TextStyle(color: Colors.white70),
+            style: const TextStyle(color: Colors.white70, fontFamily: 'InstrumentSerif'),
           ),
           actions: [
             TextButton(
@@ -165,9 +166,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showCatalogNotification(context, message);
   }
 
   @override
@@ -222,7 +221,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     _product.name,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontFamily: 'Georgia',
+                      fontFamily: 'InstrumentSerif',
                       fontSize: 36,
                       height: 1.1,
                       fontWeight: FontWeight.w700,
