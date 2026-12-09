@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
 import 'package:onenightfit_mobile/features/catalog/services/catalog_services.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/product_detail_screen.dart';
+import 'package:onenightfit_mobile/features/catalog/screens/product_form.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/my_wishlist_screen.dart';
 import 'package:onenightfit_mobile/features/catalog/widgets/product_grid.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
@@ -130,6 +131,24 @@ class _CatalogScreenState extends State<CatalogScreen> {
     if (mounted) _loadProducts();
   }
 
+  Future<void> _addProduct() async {
+    final product = await Navigator.of(context).push<Product>(
+      MaterialPageRoute<Product>(
+        builder: (context) => const ProductFormPage(),
+      ),
+    );
+    if (product == null || !mounted) return;
+
+    try {
+      final createdProduct = await _catalogService.createProduct(product);
+      if (!mounted) return;
+      setState(() => _products = [..._products, createdProduct]);
+      _showMessage('Product added successfully.');
+    } catch (error) {
+      if (mounted) _showMessage('Could not add product. $error');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final products = _visibleProducts;
@@ -164,6 +183,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ],
       ),
       drawer: const LeftDrawer(),
+      floatingActionButton: AuthService.isSeller
+          ? FloatingActionButton.extended(
+              onPressed: _addProduct,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Add Product'),
+            )
+          : null,
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
