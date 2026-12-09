@@ -1,1 +1,0 @@
-export 'package:onenightfit_mobile/core/services/auth_service.dart';

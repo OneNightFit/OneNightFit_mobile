@@ -6,7 +6,7 @@ import 'package:onenightfit_mobile/features/inspo/screens/inspo_screen.dart';
 import 'package:onenightfit_mobile/features/auth/screens/login_screen.dart';
 import 'package:onenightfit_mobile/features/profile/screens/profile_screen.dart';
 import 'package:onenightfit_mobile/features/profile/services/profile_service.dart';
-import 'package:onenightfit_mobile/features/auth/services/auth_service.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/features/cart/screens/cart_screen.dart';
 
 class LeftDrawer extends StatelessWidget {

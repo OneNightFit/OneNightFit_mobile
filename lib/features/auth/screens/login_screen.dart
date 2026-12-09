@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/auth/screens/register_screen.dart';
-import 'package:onenightfit_mobile/features/auth/services/auth_service.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/features/auth/widgets/auth_widget.dart';
 import 'package:onenightfit_mobile/features/profile/screens/profile_screen.dart';
 
