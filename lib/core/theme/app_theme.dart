@@ -150,7 +150,7 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: Colors.transparent,
-        selectedColor: AppColors.secondary0,
+        selectedColor: AppColors.primary700,
         side: const BorderSide(color: AppColors.primary200),
         labelStyle: const TextStyle(color: AppColors.secondary0),
         secondaryLabelStyle: const TextStyle(color: AppColors.primary800),
