@@ -7,6 +7,7 @@ import 'package:onenightfit_mobile/features/catalog/screens/my_wishlist_screen.d
 import 'package:onenightfit_mobile/features/catalog/widgets/product_grid.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/widgets/bottom_navbar.dart';
+import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({super.key});
@@ -17,6 +18,7 @@ class CatalogScreen extends StatefulWidget {
 
 class _CatalogScreenState extends State<CatalogScreen> {
   final CatalogService _catalogService = CatalogService();
+  final TextEditingController _searchController = TextEditingController();
   List<Product> _products = <Product>[];
   final Set<String> _favoriteIds = <String>{};
   final Set<String> _wishlistUpdatingIds = <String>{};
@@ -24,11 +26,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
   bool _isLoading = true;
   String? _error;
 
-  static const Color _bgColor = Color(0xFF0D000E);
-  static const Color _brandPurple = Color(0xFF4F0156);
-  static const Color _unselectedSizeBg = Color(0xFF700070);
-  static const Color _textPrimary = Color(0xFFFFFAFF);
-  static const Color _textSecondary = Color(0xFFE7DEE9);
+  static const Color _bgColor = AppColors.primary900;
+  static const Color _brandPurple = AppColors.primary500;
+  static const Color _unselectedSizeBg = AppColors.primary700;
+  static const Color _textPrimary = AppColors.neutral0;
+  static const Color _textSecondary = AppColors.neutral300;
 
   @override
   void initState() {
@@ -37,13 +39,28 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   List<Product> get _visibleProducts {
+    final query = _searchController.text.trim().toLowerCase();
     final products = AuthService.isSeller
         ? _products.where((product) => product.isOwner)
         : _products;
-    if (_selectedCategory == 'All') return products.toList();
-    return products
-        .where((product) => product.categoryCode == _selectedCategory)
-        .toList();
+    return products.where((product) {
+      final matchesCategory =
+          _selectedCategory == 'All' ||
+          product.categoryCode == _selectedCategory;
+      final matchesSearch =
+          query.isEmpty ||
+          product.name.toLowerCase().contains(query) ||
+          product.description.toLowerCase().contains(query) ||
+          product.seller.toLowerCase().contains(query) ||
+          product.category.toLowerCase().contains(query);
+      return matchesCategory && matchesSearch;
+    }).toList();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadProducts() async {
@@ -156,7 +173,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     return Scaffold(
       backgroundColor: _bgColor,
       appBar: AppBar(
-        backgroundColor: _brandPurple,
+        backgroundColor: AppColors.primary700,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: _textPrimary),
@@ -186,10 +203,23 @@ class _CatalogScreenState extends State<CatalogScreen> {
         currentDestination: BottomNavDestination.catalog,
       ),
       floatingActionButton: AuthService.isSeller
-          ? FloatingActionButton.extended(
-              onPressed: _addProduct,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Add Product'),
+          ? Container(
+              decoration: ShapeDecoration(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                gradient: AppColors.buttonGradient,
+              ),
+              child: FloatingActionButton.extended(
+                onPressed: _addProduct,
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Add Product', style: TextStyle(color: AppColors.neutral0)),
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                focusElevation: 0,
+                hoverElevation: 0,
+                highlightElevation: 0,
+              ),
             )
           : null,
       body: CustomScrollView(
@@ -204,10 +234,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     'Catalog',
                     style: TextStyle(
                       color: _textPrimary,
-                      fontFamily: 'Georgia',
+                      fontFamily: 'InstrumentSerif',
                       fontSize: 36,
                       height: 1.1,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 7),
@@ -218,6 +248,54 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       fontFamily: 'Manrope',
+                    ),
+                  ),
+                  const SizedBox(height: 17),
+                  TextField(
+                    controller: _searchController,
+                    textInputAction: TextInputAction.search,
+                    onChanged: (_) => setState(() {}),
+                    style: const TextStyle(
+                      color: Color(0xFF241A28),
+                      fontSize: 14,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Search outfits, brands...',
+                      hintStyle: const TextStyle(color: Color(0xFF8B7F8F)),
+                      prefixIcon: const Icon(
+                        Icons.search_rounded,
+                        color: AppColors.primary800,
+                      ),
+                      suffixIcon: _searchController.text.isEmpty
+                          ? null
+                          : IconButton(
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() {});
+                              },
+                              icon: const Icon(Icons.close_rounded),
+                              color: const Color(0xFF665A6D),
+                              tooltip: 'Clear search',
+                            ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 13,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: const BorderSide(color: Color(0xFF9B879F)),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 23),

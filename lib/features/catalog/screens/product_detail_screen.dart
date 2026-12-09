@@ -4,6 +4,7 @@ import 'package:onenightfit_mobile/features/catalog/screens/product_form.dart';
 import 'package:onenightfit_mobile/features/catalog/services/catalog_services.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
+import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final Product product;
@@ -26,10 +27,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   bool _isWishlisted = false;
   bool _isUpdatingWishlist = false;
 
-  static const Color _bgColor = Color(0xFF0D000E);
-  static const Color _brandPurple = Color(0xFF4F0156);
-  static const Color _unselectedSizeBg = Color(0xFF700070);
-  static const Color _textPrimary = Color(0xFFFFFAFF);
+  static const Color _bgColor = AppColors.primary900;
+  static const Color _brandPurple = AppColors.primary500;
+  static const Color _unselectedSizeBg = AppColors.primary700;
+  static const Color _textPrimary = AppColors.neutral0;
 
   @override
   void initState() {
