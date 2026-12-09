@@ -417,15 +417,28 @@ class CartRecommendationSection extends StatelessWidget {
             style: TextStyle(color: CartColors.muted, fontSize: 12),
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            height: 210,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: items.length,
-              separatorBuilder: (context, index) => const SizedBox(width: 10),
-              itemBuilder: (context, index) =>
-                  _RecommendationCard(item: items[index]),
-            ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final quarterWidth = (constraints.maxWidth - 30) / 4;
+              final cardWidth = quarterWidth < 150 ? 150.0 : quarterWidth;
+              final imageHeight = cardWidth * 0.72;
+
+              return SizedBox(
+                height: imageHeight + 90,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: EdgeInsets.zero,
+                  itemCount: items.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(width: 10),
+                  itemBuilder: (context, index) => _RecommendationCard(
+                    item: items[index],
+                    width: cardWidth,
+                    imageHeight: imageHeight,
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -434,14 +447,20 @@ class CartRecommendationSection extends StatelessWidget {
 }
 
 class _RecommendationCard extends StatelessWidget {
-  const _RecommendationCard({required this.item});
+  const _RecommendationCard({
+    required this.item,
+    required this.width,
+    required this.imageHeight,
+  });
 
   final CartRecommendation item;
+  final double width;
+  final double imageHeight;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 130,
+      width: width,
       decoration: BoxDecoration(
         color: CartColors.card,
         border: Border.all(color: CartColors.cardBorder),
@@ -450,8 +469,8 @@ class _RecommendationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 130,
-            height: 120,
+            width: width,
+            height: imageHeight,
             child: Image.network(
               item.image,
               fit: BoxFit.cover,
