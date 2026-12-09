@@ -146,15 +146,18 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   Future<void> _addProduct() async {
-    final product = await Navigator.of(context).push<Product>(
-      MaterialPageRoute<Product>(
+    final formResult = await Navigator.of(context).push<ProductFormResult>(
+      MaterialPageRoute<ProductFormResult>(
         builder: (context) => const ProductFormPage(),
       ),
     );
-    if (product == null || !mounted) return;
+    if (formResult == null || !mounted) return;
 
     try {
-      final createdProduct = await _catalogService.createProduct(product);
+      final createdProduct = await _catalogService.createProduct(
+        formResult.product,
+        image: formResult.image,
+      );
       if (!mounted) return;
       setState(() => _products = [..._products, createdProduct]);
       _showMessage('Product added successfully.');

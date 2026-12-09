@@ -1,7 +1,9 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:onenightfit_mobile/core/config/api_config.dart';
 import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 
@@ -13,19 +15,7 @@ class CatalogService {
   final http.Client _client;
   final Uri? _baseUriOverride;
 
-  static const _configuredBaseUrl = String.fromEnvironment('API_BASE_URL');
-
-  static Uri get baseUri {
-    if (_configuredBaseUrl.isNotEmpty) {
-      return Uri.parse(_configuredBaseUrl);
-    }
-
-    // Android emulators reach the host machine through 10.0.2.2.
-    final host = !kIsWeb && defaultTargetPlatform == TargetPlatform.android
-        ? '10.0.2.2'
-        : 'localhost';
-    return Uri.parse('http://$host:8000/');
-  }
+  static Uri get baseUri => Uri.parse('${ApiConfig.baseUrl}/');
 
   Uri get _apiBaseUri => _baseUriOverride ?? baseUri;
 
@@ -91,11 +81,14 @@ class CatalogService {
   Future<Product> createProduct(
     Product product, {
     Map<String, String> headers = const {},
+    XFile? image,
   }) async {
-    final response = await _client.post(
+    final response = await _sendProduct(
+      'POST',
       _productsEndpoint,
-      headers: _requestHeaders(headers: headers, jsonBody: true),
-      body: jsonEncode(product.toJson()),
+      product,
+      headers: headers,
+      image: image,
     );
     _ensureSuccess(response, expectedStatus: 201);
     return _decodeProduct(response);
@@ -105,17 +98,56 @@ class CatalogService {
   Future<Product> editProduct(
     Product product, {
     Map<String, String> headers = const {},
+    XFile? image,
   }) async {
     final endpoint = _productsEndpoint.resolve(
       '${Uri.encodeComponent(product.id)}/',
     );
-    final response = await _client.patch(
+    final response = await _sendProduct(
+      'PATCH',
       endpoint,
-      headers: _requestHeaders(headers: headers, jsonBody: true),
-      body: jsonEncode(product.toJson()),
+      product,
+      headers: headers,
+      image: image,
     );
     _ensureSuccess(response, expectedStatus: 200);
     return _decodeProduct(response);
+  }
+
+  Future<http.Response> _sendProduct(
+    String method,
+    Uri endpoint,
+    Product product, {
+    required Map<String, String> headers,
+    XFile? image,
+  }) async {
+    if (image == null) {
+      final request = http.Request(method, endpoint)
+        ..headers.addAll(_requestHeaders(headers: headers, jsonBody: true))
+        ..body = jsonEncode(product.toJson());
+      return http.Response.fromStream(await _client.send(request));
+    }
+
+    final request = http.MultipartRequest(method, endpoint)
+      ..headers.addAll(_requestHeaders(headers: headers));
+    for (final entry in product.toJson().entries) {
+      if (entry.key != 'image') {
+        request.fields[entry.key] = entry.value.toString();
+      }
+    }
+    request.files.add(
+      http.MultipartFile.fromBytes(
+        'image_file',
+        await image.readAsBytes(),
+        filename: image.name,
+        contentType: MediaType(
+          'image',
+          image.name.toLowerCase().endsWith('.png') ? 'png' : 'jpeg',
+        ),
+      ),
+    );
+    request.fields['image_source'] = 'upload';
+    return http.Response.fromStream(await _client.send(request));
   }
 
   /// Deletes a product using the configured Catalog token authentication.

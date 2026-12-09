@@ -15,6 +15,7 @@ class Product {
     required this.price,
     required this.rating,
     required this.imageUrl,
+    this.imageSource,
     this.reviewCount = 0,
     this.isWishlisted = false,
     this.isOwner = false,
@@ -45,8 +46,15 @@ class Product {
   final bool isOwner;
   @JsonKey(name: 'image', defaultValue: '')
   final String imageUrl;
+  @JsonKey(name: 'image_source', includeToJson: false)
+  final String? imageSource;
 
-  Map<String, dynamic> toJson() => _$ProductToJson(this);
+  Map<String, dynamic> toJson() {
+    final json = _$ProductToJson(this);
+    if (imageSource != null) json['image_source'] = imageSource;
+    if (imageSource == 'upload') json.remove('image');
+    return json;
+  }
 }
 
 Map<String, dynamic> _normalizeProductJson(
@@ -56,10 +64,17 @@ Map<String, dynamic> _normalizeProductJson(
   final categoryCode = _asString(json['category']);
   final displayCategory = _asString(json['category_display']);
   final image = _firstNonEmpty([
+    json['image_file'],
     json['image_src'],
     json['image'],
-    json['image_file'],
   ]);
+  final imageFile = _asString(json['image_file']).trim();
+  final imageUrl = _asString(json['image']).trim();
+  final imageSource = imageFile.isNotEmpty
+      ? 'upload'
+      : imageUrl.isNotEmpty
+      ? 'url'
+      : null;
 
   return {
     'id': _asString(json['id']),
@@ -77,6 +92,7 @@ Map<String, dynamic> _normalizeProductJson(
     'is_wishlisted': json['is_wishlisted'] == true,
     'is_owner': json['is_owner'] == true,
     'image': _resolveImageUrl(image, baseUri),
+    'image_source': imageSource,
   };
 }
 

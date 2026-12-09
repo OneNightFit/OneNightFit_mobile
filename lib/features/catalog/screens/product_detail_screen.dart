@@ -111,16 +111,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   Future<void> _editProduct() async {
     if (_isSavingProduct || _isDeletingProduct) return;
 
-    final updatedProduct = await Navigator.of(context).push<Product>(
-      MaterialPageRoute<Product>(
+    final formResult = await Navigator.of(context).push<ProductFormResult>(
+      MaterialPageRoute<ProductFormResult>(
         builder: (context) => ProductFormPage(initialProduct: _product),
       ),
     );
-    if (updatedProduct == null || !mounted) return;
+    if (formResult == null || !mounted) return;
 
     setState(() => _isSavingProduct = true);
     try {
-      final savedProduct = await _catalogService.editProduct(updatedProduct);
+      final savedProduct = await _catalogService.editProduct(
+        formResult.product,
+        image: formResult.image,
+      );
       if (!mounted) return;
       setState(() => _product = savedProduct);
       Navigator.of(context).pop(true);
