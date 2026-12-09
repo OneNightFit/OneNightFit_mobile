@@ -83,7 +83,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
           content: Text(
             '${_product.name} (Size $_selectedSize) has been added to your cart.',
-            style: const TextStyle(color: Colors.white70),
+            style: const TextStyle(color: Colors.white70, fontFamily: 'InstrumentSerif'),
           ),
           actions: [
             TextButton(
@@ -222,7 +222,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     _product.name,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontFamily: 'Georgia',
+                      fontFamily: 'InstrumentSerif',
                       fontSize: 36,
                       height: 1.1,
                       fontWeight: FontWeight.w700,
