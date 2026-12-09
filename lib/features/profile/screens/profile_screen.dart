@@ -289,7 +289,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _buildInfoTile(
               icon: Icons.location_on_outlined,
               label: 'City',
-              value: profile.city.isNotEmpty ? profile.address : '-',
+              value: profile.city.isNotEmpty ? profile.city : '-',
             ),
             if (!isSeller) ...[
               _buildInfoTile(

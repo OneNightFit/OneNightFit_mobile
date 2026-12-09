@@ -4,6 +4,8 @@ import 'package:onenightfit_mobile/features/cart/models/cart_model.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 import 'package:onenightfit_mobile/features/cart/widgets/cart_widgets.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/catalog_screen.dart';
+import 'package:onenightfit_mobile/features/catalog/screens/product_detail_screen.dart';
+import 'package:onenightfit_mobile/features/catalog/services/catalog_services.dart';
 import 'package:onenightfit_mobile/features/cart/screens/checkout_screen.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/widgets/bottom_navbar.dart';
@@ -17,6 +19,7 @@ class CartScreen extends StatefulWidget {
 
 class _CartScreenState extends State<CartScreen> {
   final CartService _service = CartService();
+  final CatalogService _catalogService = CatalogService();
 
   CartSummary? _cart;
   bool _loading = true;
@@ -184,6 +187,22 @@ class _CartScreenState extends State<CartScreen> {
     }
   }
 
+  Future<void> _openRecommendation(CartRecommendation recommendation) async {
+    try {
+      final product = await _catalogService.fetchProduct(recommendation.id);
+      if (!mounted) return;
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (context) => ProductDetailScreen(product: product),
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        _showMessage('Could not load the product details. $error');
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!AuthService.isLoggedIn || !AuthService.isBuyer) {
@@ -284,7 +303,10 @@ class _CartScreenState extends State<CartScreen> {
                 style: TextStyle(color: CartColors.muted),
               ),
             ),
-            CartRecommendationSection(items: recommendations),
+            CartRecommendationSection(
+              items: recommendations,
+              onProductTap: _openRecommendation,
+            ),
           ],
         ),
       );
@@ -296,7 +318,10 @@ class _CartScreenState extends State<CartScreen> {
         padding: const EdgeInsets.only(bottom: 16),
         children: [
           for (final store in cart.stores) ..._storeWidgets(store),
-          CartRecommendationSection(items: recommendations),
+          CartRecommendationSection(
+            items: recommendations,
+            onProductTap: _openRecommendation,
+          ),
         ],
       ),
     );
