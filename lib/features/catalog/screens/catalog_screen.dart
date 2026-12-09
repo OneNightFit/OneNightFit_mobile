@@ -91,7 +91,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   Future<void> _toggleFavorite(Product product) async {
     if (!AuthService.isLoggedIn) {
-      _showMessage('anda harus login terlebih dahulu');
+      _showMessage('Login terlebih dahulu untuk menambahkan produk ke wishlist.');
       return;
     }
     if (AuthService.isSeller || _wishlistUpdatingIds.contains(product.id)) {
@@ -257,8 +257,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       fontSize: 14,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Search outfits, brands...',
-                      hintStyle: const TextStyle(color: Color(0xFF8B7F8F)),
+                      hintText: 'Search outfits...',
+                      hintStyle: const TextStyle(color: AppColors.primary800),
                       prefixIcon: const Icon(
                         Icons.search_rounded,
                         color: AppColors.primary800,
@@ -271,11 +271,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 setState(() {});
                               },
                               icon: const Icon(Icons.close_rounded),
-                              color: const Color(0xFF665A6D),
+                              color: AppColors.primary900,
                               tooltip: 'Clear search',
                             ),
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: AppColors.primary50,
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -317,17 +317,17 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               setState(() => _selectedCategory = category),
                           labelStyle: TextStyle(
                             color: isSelected
-                                ? Colors.white
-                                : const Color(0xFF665A6D),
+                                ? AppColors.primary50
+                                : AppColors.primary700,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
-                          backgroundColor: Colors.white,
-                          selectedColor: const Color(0xFF4A2852),
+                          backgroundColor: AppColors.primary50,
+                          selectedColor: AppColors.primary700,
                           side: BorderSide(
                             color: isSelected
-                                ? const Color(0xFF4A2852)
-                                : const Color(0xFFE7DEE9),
+                                ? AppColors.primary700
+                                : AppColors.primary50,
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(22),

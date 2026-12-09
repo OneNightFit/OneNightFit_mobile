@@ -34,7 +34,7 @@ class ProductCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.primary800,
             borderRadius: BorderRadius.circular(0),
-            border: Border.all(color: AppColors.secondary900, width: 0.8),
+            border: Border.all(color: AppColors.primary200, width: 0.2),
             boxShadow: const [
               BoxShadow(
                 color: AppColors.primary900,
