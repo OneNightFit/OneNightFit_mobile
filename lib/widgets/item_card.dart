@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:onenightfit_mobile/catalog/screens/catalog_screen.dart';
+import 'package:onenightfit_mobile/features/catalog/screens/catalog_screen.dart';
 import 'package:onenightfit_mobile/screens/empty_page.dart';
 import 'package:onenightfit_mobile/features/inspo/screens/inspo_screen.dart';
+import 'package:onenightfit_mobile/features/cart/screens/cart_screen.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
 
 class ItemHomepage {
   final String name;
@@ -44,7 +46,14 @@ class ItemCard extends StatelessWidget {
               context,
               MaterialPageRoute(builder: (context) => const CatalogScreen()),
             );
-          } else if (item.name != "Logout") {
+          } else if (item.name == "Cart") {
+            if (AuthService.isLoggedIn && AuthService.isBuyer) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const CartScreen()),
+              );
+            }
+          } else if (item.name != "Logout") { 
             Navigator.push(
               context,
               MaterialPageRoute(

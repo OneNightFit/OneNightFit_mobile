@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/widgets/left_drawer.dart';
 import 'package:onenightfit_mobile/widgets/item_card.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
 
 class MyHomePage extends StatelessWidget {
   MyHomePage({super.key});
@@ -8,7 +9,8 @@ class MyHomePage extends StatelessWidget {
   final List<ItemHomepage> items = [
     ItemHomepage("Inspo", Icons.dashboard),
     ItemHomepage("Catalog", Icons.checkroom),
-    ItemHomepage("Cart", Icons.add_shopping_cart),
+    if (AuthService.isLoggedIn && AuthService.isBuyer)
+          ItemHomepage("Cart", Icons.add_shopping_cart),
     ItemHomepage("Logout", Icons.logout),
   ];
 
@@ -27,9 +29,10 @@ class MyHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'OneNightFit',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        title: Image.asset(
+          'assets/logo/logo.png',
+          height: 50,
+          fit: BoxFit.contain,
         ),
         backgroundColor: Theme.of(context).colorScheme.primary,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -57,6 +60,7 @@ class MyHomePage extends StatelessWidget {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 18.0,
+                        fontFamily: 'Manrope',
                       ),
                     ),
                   ),

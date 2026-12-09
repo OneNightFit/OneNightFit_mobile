@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
-import 'package:onenightfit_mobile/screens/menu.dart';
+import 'package:onenightfit_mobile/screens/home_screen.dart';
 
 const _devUser = String.fromEnvironment('DEV_USER');
 const _devPass = String.fromEnvironment('DEV_PASS');
@@ -29,7 +29,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'OneNightFit',
       theme: AppTheme.dark,
-      home: MyHomePage(),
+      home: const HomeScreen(),
     );
   }
 }
