@@ -17,6 +17,9 @@ class _RentalsScreenState extends State<RentalsScreen> {
   final RentalHistoryService _service = RentalHistoryService();
   late Future<RentalHistoryResult> _future;
 
+  /// ID rental yang sedang dikirim ke server. Mencegah tombol ditekan dua kali.
+  final Set<int> _busyIds = {};
+
   @override
   void initState() {
     super.initState();
@@ -28,6 +31,28 @@ class _RentalsScreenState extends State<RentalsScreen> {
       _future = _service.fetchRentals();
     });
     await _future;
+  }
+
+  Future<void> _returnRental(RentalHistoryItem rental) async {
+    if (_busyIds.contains(rental.id)) return;
+    setState(() => _busyIds.add(rental.id));
+    try {
+      await _service.returnRental(rental.id);
+      if (!mounted) return;
+      _showMessage('${rental.productName} sudah dikembalikan.');
+      await _refresh();
+    } on CartException catch (e) {
+      if (!mounted) return;
+      _showMessage(e.message);
+    } finally {
+      if (mounted) setState(() => _busyIds.remove(rental.id));
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   String _statusLabel(String status, bool isSeller) {
@@ -54,11 +79,12 @@ class _RentalsScreenState extends State<RentalsScreen> {
     }
   }
 
-    static const List<String> _months = [
+  static const List<String> _months = [
     'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
     'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
   ];
 
+  /// Mengubah '2026-12-09' menjadi '09 Dec 2026'. Jika format tidak dikenali, dikembalikan apa adanya.
   String _formatDate(String iso) {
     final parts = iso.split('-');
     if (parts.length != 3) return iso;
@@ -147,95 +173,112 @@ class _RentalsScreenState extends State<RentalsScreen> {
                     ),
                   )
                 else
-                  ...rentals.map((r) {
-                    final color = _statusColor(r.status);
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: OnfPanel(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (r.image.isNotEmpty)
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: SizedBox(
-                                      width: 64,
-                                      height: 80,
-                                      child: Image.network(r.image, fit: BoxFit.cover),
-                                    ),
-                                  ),
-                                if (r.image.isNotEmpty) const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        r.productName,
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColors.orange0,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        isSeller
-                                            ? 'Penyewa: ${r.renterName ?? '-'}'
-                                            : r.storeName,
-                                        style: const TextStyle(color: AppColors.gray1, fontSize: 12),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: color.withValues(alpha: 0.16),
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: color),
-                                  ),
-                                  child: Text(
-                                    _statusLabel(r.status, isSeller),
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: color,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Text('${r.days} hari', style: const TextStyle(color: AppColors.gray1, fontSize: 12)),
-                                const SizedBox(width: 12),
-                                Text(
-                                  'Mulai ${_formatDate(r.rentalDate)}',
-                                  style: const TextStyle(color: AppColors.gray1, fontSize: 12),
-                                ),
-                                const Spacer(),
-                                Text(
-                                  r.totalDisplay,
-                                  style: const TextStyle(
-                                    color: AppColors.orange0,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
+                  ...rentals.map((r) => _buildRentalCard(r, isSeller)),
               ],
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildRentalCard(RentalHistoryItem r, bool isSeller) {
+    final color = _statusColor(r.status);
+    final busy = _busyIds.contains(r.id);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: OnfPanel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (r.image.isNotEmpty)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox(
+                      width: 64,
+                      height: 80,
+                      child: Image.network(r.image, fit: BoxFit.cover),
+                    ),
+                  ),
+                if (r.image.isNotEmpty) const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        r.productName,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.orange0,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        isSeller ? 'Penyewa: ${r.renterName ?? '-'}' : r.storeName,
+                        style: const TextStyle(color: AppColors.gray1, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: color),
+                  ),
+                  child: Text(
+                    _statusLabel(r.status, isSeller),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: color,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Text('${r.days} hari', style: const TextStyle(color: AppColors.gray1, fontSize: 12)),
+                const SizedBox(width: 12),
+                Text(
+                  'Mulai ${_formatDate(r.rentalDate)}',
+                  style: const TextStyle(color: AppColors.gray1, fontSize: 12),
+                ),
+                const Spacer(),
+                Text(
+                  r.totalDisplay,
+                  style: const TextStyle(
+                    color: AppColors.orange0,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            if (r.status == 'approved') ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton(
+                  onPressed: busy ? null : () => _returnRental(r),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.orange3,
+                    foregroundColor: AppColors.orange0,
+                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                  ),
+                  child: Text(busy ? 'Memproses...' : 'Kembalikan produk'),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
