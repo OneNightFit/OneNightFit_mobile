@@ -25,5 +25,9 @@ class ApiConfig {
   static const String cartItems = '$baseUrl/api/v1/cart/items/';
   static const String cartSelectStore = '$baseUrl/api/v1/cart/select-store/';
   static const String cartCheckout = '$baseUrl/api/v1/cart/checkout/';
+  static const String cartRentals = '$baseUrl/api/v1/cart/rentals/';
+  static const String cartRentalReport = '$baseUrl/api/v1/cart/rentals/report/';
+  static String cartRentalReturn(int rentalId) => '$baseUrl/api/v1/cart/rentals/$rentalId/return/';
   static String cartItem(String productId) => '$baseUrl/api/v1/cart/items/$productId/';
+  static String cartRentalApprove(int rentalId) => '$baseUrl/api/v1/cart/rentals/$rentalId/approve/';
 }

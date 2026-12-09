@@ -3,7 +3,7 @@ import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/cart/models/cart_model.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 import 'package:onenightfit_mobile/features/cart/widgets/cart_widgets.dart';
-import 'package:onenightfit_mobile/widgets/left_drawer.dart';
+import 'package:onenightfit_mobile/features/catalog/screens/catalog_screen.dart';
 import 'package:onenightfit_mobile/features/cart/screens/checkout_screen.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 
@@ -21,6 +21,15 @@ class _CartScreenState extends State<CartScreen> {
   bool _loading = true;
   bool _busy = false;
   String? _error;
+  // Nullable declarations keep hot reload safe when an older State instance
+  // was created before these fields were added.
+  Set<String>? _busyItemIds = {};
+  Set<String>? _busyStoreSlugs = {};
+  bool? _busyAll = false;
+
+  Set<String> get _itemBusyIds => _busyItemIds ??= <String>{};
+  Set<String> get _storeBusySlugs => _busyStoreSlugs ??= <String>{};
+  bool get _allBusy => _busyAll ?? false;
 
   @override
   void initState() {
@@ -48,15 +57,31 @@ class _CartScreenState extends State<CartScreen> {
     }
   }
 
-  /// Menjalankan satu operasi API. Respons server langsung dipakai
-  /// untuk memperbarui UI. Jika gagal, keranjang dimuat ulang dari server.
-  Future<void> _run(Future<CartSummary> Function() action) async {
+  /// Menjalankan satu operasi API. Rekomendasi dipertahankan untuk aksi yang
+  /// tidak mengubah isi keranjang, karena respons API dapat mengacak ulang
+  /// rekomendasi pada setiap request.
+  Future<void> _run(
+    Future<CartSummary> Function() action, {
+    bool preserveRecommendations = false,
+    String? busyItemId,
+    String? busyStoreSlug,
+    bool busyAll = false,
+  }) async {
     if (_busy) return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      if (busyItemId != null) _itemBusyIds.add(busyItemId);
+      if (busyStoreSlug != null) _storeBusySlugs.add(busyStoreSlug);
+      _busyAll = busyAll;
+    });
     try {
       final cart = await action();
       if (!mounted) return;
-      setState(() => _cart = cart);
+      setState(() {
+        _cart = preserveRecommendations && _cart != null
+            ? _withRecommendations(cart, _cart!.recommendations)
+            : cart;
+      });
     } on CartException catch (e) {
       if (!mounted) return;
       _showMessage(e.message);
@@ -66,7 +91,14 @@ class _CartScreenState extends State<CartScreen> {
       _showMessage('Something went wrong. Please try again.');
       _load();
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          if (busyItemId != null) _itemBusyIds.remove(busyItemId);
+          if (busyStoreSlug != null) _storeBusySlugs.remove(busyStoreSlug);
+          _busyAll = false;
+        });
+      }
     }
   }
 
@@ -77,19 +109,35 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   void _changeDays(CartItem item, int days) {
-    _run(() => _service.updateItem(item.id, days: days));
+    _run(
+      () => _service.updateItem(item.id, days: days),
+      preserveRecommendations: true,
+      busyItemId: item.id,
+    );
   }
 
   void _toggleItem(CartItem item, bool selected) {
-    _run(() => _service.updateItem(item.id, selected: selected));
+    _run(
+      () => _service.updateItem(item.id, selected: selected),
+      preserveRecommendations: true,
+      busyItemId: item.id,
+    );
   }
 
   void _removeItem(CartItem item) {
-    _run(() => _service.removeItem(item.id));
+    _run(
+      () => _service.removeItem(item.id),
+      preserveRecommendations: true,
+      busyItemId: item.id,
+    );
   }
 
   void _toggleStore(CartStore store, bool selected) {
-    _run(() => _service.selectStore(store.slug, selected: selected));
+    _run(
+      () => _service.selectStore(store.slug, selected: selected),
+      preserveRecommendations: true,
+      busyStoreSlug: store.slug,
+    );
   }
 
   /// Select All dikerjakan di Flutter: memanggil select-store untuk setiap toko
@@ -97,14 +145,33 @@ class _CartScreenState extends State<CartScreen> {
   void _toggleAll(bool selected) {
     final cart = _cart;
     if (cart == null) return;
-    _run(() async {
-      CartSummary latest = cart;
-      for (final store in cart.stores) {
-        if (!store.hasAvailableItem) continue;
-        latest = await _service.selectStore(store.slug, selected: selected);
-      }
-      return latest;
-    });
+    _run(
+      () async {
+        CartSummary latest = cart;
+        for (final store in cart.stores) {
+          if (!store.hasAvailableItem) continue;
+          latest = await _service.selectStore(store.slug, selected: selected);
+        }
+        return latest;
+      },
+      preserveRecommendations: true,
+      busyAll: true,
+    );
+  }
+
+  CartSummary _withRecommendations(
+    CartSummary cart,
+    List<CartRecommendation> recommendations,
+  ) {
+    return CartSummary(
+      stores: cart.stores,
+      total: cart.total,
+      totalDisplay: cart.totalDisplay,
+      selectedCount: cart.selectedCount,
+      itemCount: cart.itemCount,
+      canCheckout: cart.canCheckout,
+      recommendations: recommendations,
+    );
   }
 
   Future<void> _checkout() async {
@@ -145,6 +212,13 @@ class _CartScreenState extends State<CartScreen> {
       appBar: AppBar(
         backgroundColor: CartColors.header,
         iconTheme: const IconThemeData(color: Colors.white),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back to catalog',
+          onPressed: () => Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const CatalogScreen()),
+          ),
+        ),
         title: ShaderMask(
           blendMode: BlendMode.srcIn,
           shaderCallback: (bounds) => const LinearGradient(
@@ -164,7 +238,6 @@ class _CartScreenState extends State<CartScreen> {
           ),
         ),
       ),
-      drawer: const LeftDrawer(),
       body: _buildBody(cart),
       bottomNavigationBar: cart == null || cart.isEmpty
           ? null
@@ -221,11 +294,18 @@ class _CartScreenState extends State<CartScreen> {
     return [
       for (final item in store.items)
         CartItemTile(
+          key: ValueKey(item.id),
           store: store,
-          storeEnabled: !_busy && store.hasAvailableItem,
+          storeEnabled:
+              store.hasAvailableItem &&
+              !_storeBusySlugs.contains(store.slug) &&
+              !_allBusy,
           onStoreChanged: (selected) => _toggleStore(store, selected),
           item: item,
-          busy: _busy,
+          busy:
+              _itemBusyIds.contains(item.id) ||
+              _storeBusySlugs.contains(store.slug) ||
+              _allBusy,
           onSelectedChanged: (selected) => _toggleItem(item, selected),
           onDaysChanged: (days) => _changeDays(item, days),
           onRemove: () => _removeItem(item),
@@ -279,7 +359,7 @@ class _CartScreenState extends State<CartScreen> {
                   activeColor: CartColors.accentEnd,
                   checkColor: Colors.white,
                   onChanged: selectable > 0 && !_busy
-                      ? (value) => _toggleAll(value != true)
+                      ? (_) => _toggleAll(!allSelected)
                       : null,
                 ),
                 const Text('Select All', style: TextStyle(color: Colors.white)),

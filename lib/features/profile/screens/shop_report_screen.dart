@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/auth/widgets/auth_widget.dart';
+import 'package:onenightfit_mobile/features/cart/models/rental_history_model.dart';
+import 'package:onenightfit_mobile/features/cart/services/rental_history_service.dart';
+import 'package:onenightfit_mobile/features/cart/widgets/cart_widgets.dart';
 import 'package:onenightfit_mobile/features/profile/models/shop_report_model.dart';
 import 'package:onenightfit_mobile/features/profile/services/profile_service.dart';
 
@@ -13,16 +16,21 @@ class ShopReportScreen extends StatefulWidget {
 
 class _ShopReportScreenState extends State<ShopReportScreen> {
   late Future<ShopReportResponse> _reportFuture;
+  final RentalHistoryService _rentalService = RentalHistoryService();
+  late Future<RentalHistoryResult> _rentalsFuture;
+  final Set<int> _busyRentalIds = {};
 
   @override
   void initState() {
     super.initState();
     _reportFuture = ProfileService.getShopReport();
+    _rentalsFuture = _rentalService.fetchRentals();
   }
 
   Future<void> _refresh() async {
     setState(() {
       _reportFuture = ProfileService.getShopReport();
+      _rentalsFuture = _rentalService.fetchRentals();
     });
     await _reportFuture;
   }
@@ -62,12 +70,8 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
 
           final data = snapshot.data!;
           final report = data.report;
-          final monthlyBars =
-              (report['monthly_bars'] as List<dynamic>? ?? []);
+          final monthlyBars = (report['monthly_bars'] as List<dynamic>? ?? []);
           final topItems = (report['top_items'] as List<dynamic>? ?? []);
-          final recentRentals =
-              (report['recent_rentals'] as List<dynamic>? ?? []);
-
           return RefreshIndicator(
             color: AppColors.secondary400,
             onRefresh: _refresh,
@@ -197,8 +201,9 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                                         height: 95 * factor,
                                         decoration: BoxDecoration(
                                           gradient: AppColors.buttonGradient,
-                                          borderRadius:
-                                              BorderRadius.circular(6),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
                                         ),
                                       ),
                                       const SizedBox(height: 6),
@@ -273,6 +278,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                 ),
                 const SizedBox(height: 16),
 
+                _buildRecentRentals(),
                 // Recent Rentals
                 OnfPanel(
                   child: Column(
@@ -354,5 +360,156 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
         },
       ),
     );
+  }
+
+  Widget _buildRecentRentals() {
+    return FutureBuilder<RentalHistoryResult>(
+      future: _rentalsFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const OnfPanel(
+            child: Center(
+              child: CircularProgressIndicator(color: AppColors.orange4),
+            ),
+          );
+        }
+        if (snapshot.hasError) {
+          return OnfPanel(
+            child: Text(
+              'Gagal memuat rental: ${snapshot.error}',
+              style: const TextStyle(color: AppColors.orange1),
+            ),
+          );
+        }
+
+        final rentals = snapshot.data?.rentals ?? const <RentalHistoryItem>[];
+        return OnfPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Recent rentals',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.orange1,
+                ),
+              ),
+              const Divider(color: AppColors.purple7),
+              if (rentals.isEmpty)
+                const Text(
+                  'No rentals yet.',
+                  style: TextStyle(color: AppColors.gray4),
+                )
+              else
+                ...rentals.map(_rentalRow),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _rentalRow(RentalHistoryItem rental) {
+    final busy = _busyRentalIds.contains(rental.id);
+    final isPending = rental.status == 'pending';
+    final status = rental.status == 'approved' ? 'Active' : rental.status;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  rental.productName,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.orange0,
+                  ),
+                ),
+                Text(
+                  rental.storeName,
+                  style: const TextStyle(fontSize: 12, color: AppColors.gray4),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (isPending) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppColors.purple1),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: const Text(
+                    'Pending',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.orange1,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+              ] else
+                Text(
+                  status,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.orange3,
+                  ),
+                ),
+              Text(
+                rental.totalDisplay,
+                style: const TextStyle(fontSize: 12, color: AppColors.gray1),
+              ),
+              if (isPending) ...[
+                const SizedBox(height: 8),
+                CartGradientButton(
+                  label: busy ? 'Approving...' : 'Approve',
+                  onPressed: busy ? null : () => _approveRental(rental),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _approveRental(RentalHistoryItem rental) async {
+    if (_busyRentalIds.contains(rental.id)) return;
+    setState(() => _busyRentalIds.add(rental.id));
+    try {
+      await _rentalService.approveRental(rental.id);
+      if (!mounted) return;
+      _showMessage('${rental.productName} approved.');
+      setState(() {
+        _busyRentalIds.remove(rental.id);
+        _rentalsFuture = _rentalService.fetchRentals();
+        _reportFuture = ProfileService.getShopReport();
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _busyRentalIds.remove(rental.id));
+      _showMessage('Approval failed: $error');
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 }
