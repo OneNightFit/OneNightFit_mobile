@@ -44,7 +44,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.orange4),
+              child: CircularProgressIndicator(color: AppColors.secondary400),
             );
           }
 
@@ -58,7 +58,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                     Text(
                       snapshot.error.toString(),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.orange1),
+                      style: const TextStyle(color: AppColors.secondary100),
                     ),
                     const SizedBox(height: 16),
                     OnfGradientButton(label: 'Retry', onPressed: _refresh),
@@ -73,7 +73,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
           final monthlyBars = (report['monthly_bars'] as List<dynamic>? ?? []);
           final topItems = (report['top_items'] as List<dynamic>? ?? []);
           return RefreshIndicator(
-            color: AppColors.orange4,
+            color: AppColors.secondary400,
             onRefresh: _refresh,
             child: ListView(
               padding: const EdgeInsets.all(20),
@@ -93,7 +93,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                 const SizedBox(height: 4),
                 Text(
                   'A summary of how ${data.shopName.isNotEmpty ? data.shopName : "your shop"} is doing.',
-                  style: const TextStyle(color: AppColors.gray1, fontSize: 13),
+                  style: const TextStyle(color: AppColors.neutral100, fontSize: 13),
                 ),
                 const SizedBox(height: 16),
 
@@ -108,7 +108,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                             const Text(
                               'Total Earnings',
                               style: TextStyle(
-                                color: AppColors.orange1,
+                                color: AppColors.secondary100,
                                 fontSize: 12,
                               ),
                             ),
@@ -116,7 +116,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                             Text(
                               '${report['total_earnings_display'] ?? report['total_earnings'] ?? "Rp 0"}',
                               style: const TextStyle(
-                                color: AppColors.orange0,
+                                color: AppColors.secondary0,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 18,
                               ),
@@ -134,7 +134,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                             const Text(
                               'Total Rentals',
                               style: TextStyle(
-                                color: AppColors.orange1,
+                                color: AppColors.secondary100,
                                 fontSize: 12,
                               ),
                             ),
@@ -142,7 +142,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                             Text(
                               '${report['total_rentals'] ?? 0}',
                               style: const TextStyle(
-                                color: AppColors.orange0,
+                                color: AppColors.secondary0,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 18,
                               ),
@@ -166,7 +166,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.orange1,
+                            color: AppColors.secondary100,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -193,7 +193,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontSize: 10,
-                                          color: AppColors.gray1,
+                                          color: AppColors.neutral100,
                                         ),
                                       ),
                                       const SizedBox(height: 6),
@@ -211,7 +211,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                                         '${bar['label'] ?? ''}',
                                         style: const TextStyle(
                                           fontSize: 11,
-                                          color: AppColors.orange1,
+                                          color: AppColors.secondary100,
                                         ),
                                       ),
                                     ],
@@ -237,14 +237,14 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.orange1,
+                          color: AppColors.secondary100,
                         ),
                       ),
-                      const Divider(color: AppColors.purple7),
+                      const Divider(color: AppColors.primary700),
                       if (topItems.isEmpty)
                         const Text(
                           'No rentals yet.',
-                          style: TextStyle(color: AppColors.gray4),
+                          style: TextStyle(color: AppColors.neutral400),
                         )
                       else
                         ...topItems.map((raw) {
@@ -258,7 +258,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                                   child: Text(
                                     '${item['name'] ?? '-'}',
                                     style: const TextStyle(
-                                      color: AppColors.orange0,
+                                      color: AppColors.secondary0,
                                     ),
                                   ),
                                 ),
@@ -266,7 +266,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                                   '${item['rentals'] ?? 0}x',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.orange3,
+                                    color: AppColors.secondary300,
                                   ),
                                 ),
                               ],
@@ -279,6 +279,81 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                 const SizedBox(height: 16),
 
                 _buildRecentRentals(),
+                // Recent Rentals
+                OnfPanel(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Recent rentals',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.secondary100,
+                        ),
+                      ),
+                      const Divider(color: AppColors.primary700),
+                      if (recentRentals.isEmpty)
+                        const Text(
+                          'No rentals yet.',
+                          style: TextStyle(color: AppColors.neutral400),
+                        )
+                      else
+                        ...recentRentals.map((raw) {
+                          final r = raw as Map<String, dynamic>;
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${r['item'] ?? '-'}',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.secondary0,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${r['renter'] ?? '-'}',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.neutral400,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      '${r['status'] ?? ''}',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.secondary300,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${r['amount_display'] ?? ''}',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.neutral100,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
+                    ],
+                  ),
+                ),
               ],
             ),
           );

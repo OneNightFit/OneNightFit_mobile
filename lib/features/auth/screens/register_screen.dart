@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/auth/widgets/auth_widget.dart';
-import 'package:onenightfit_mobile/features/profile/screens/profile_screen.dart';
 import 'package:onenightfit_mobile/features/profile/services/profile_service.dart';
+import 'package:onenightfit_mobile/screens/home_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -58,18 +58,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const ProfileScreen()),
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
         (route) => false,
       );
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message), backgroundColor: AppColors.purple6),
+        SnackBar(content: Text(e.message), backgroundColor: AppColors.primary600),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$e'), backgroundColor: AppColors.purple6),
+        SnackBar(content: Text('$e'), backgroundColor: AppColors.primary600),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -90,10 +90,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: selected ? AppColors.purple8 : AppColors.orange95,
+            color: selected ? AppColors.primary800 : AppColors.secondary950,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? AppColors.orange4 : AppColors.purple3,
+              color: selected ? AppColors.secondary400 : AppColors.primary300,
               width: selected ? 1.8 : 1,
             ),
           ),
@@ -102,7 +102,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             children: [
               Icon(
                 icon,
-                color: selected ? AppColors.orange3 : AppColors.purple1,
+                color: selected ? AppColors.secondary300 : AppColors.primary100,
                 size: 22,
               ),
               const SizedBox(height: 8),
@@ -110,7 +110,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 title,
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
-                  color: AppColors.orange0,
+                  color: AppColors.secondary0,
                 ),
               ),
               const SizedBox(height: 2),
@@ -118,7 +118,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 subtitle,
                 style: const TextStyle(
                   fontSize: 12,
-                  color: AppColors.gray1,
+                  color: AppColors.neutral100,
                 ),
               ),
             ],
@@ -229,7 +229,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           _obscurePassword
                               ? Icons.visibility_off
                               : Icons.visibility,
-                          color: AppColors.orange1,
+                          color: AppColors.secondary100,
                         ),
                         onPressed: () => setState(
                           () => _obscurePassword = !_obscurePassword,
@@ -254,7 +254,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     children: [
                       const Text(
                         'Already have an account? ',
-                        style: TextStyle(color: AppColors.gray1),
+                        style: TextStyle(color: AppColors.neutral100),
                       ),
                       TextButton(
                         onPressed: _isLoading ? null : () => Navigator.pop(context),

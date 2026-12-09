@@ -66,7 +66,7 @@ class MyPostCard extends StatelessWidget {
             ),
             Container(
               width: double.infinity,
-              color: AppColors.purple8,
+              color: AppColors.primary800,
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,7 +79,7 @@ class MyPostCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.orange0,
+                      color: AppColors.secondary0,
                     ),
                   ),
                   if (tag != null) ...[
@@ -90,7 +90,7 @@ class MyPostCard extends StatelessWidget {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.purple6,
+                        color: AppColors.primary600,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -99,7 +99,7 @@ class MyPostCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 10,
-                          color: AppColors.orange0,
+                          color: AppColors.secondary0,
                         ),
                       ),
                     ),
@@ -112,14 +112,14 @@ class MyPostCard extends StatelessWidget {
                         size: 14,
                         color: post.liked
                             ? Colors.redAccent
-                            : AppColors.orange0,
+                            : AppColors.secondary0,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         '${post.likeCount}',
                         style: const TextStyle(
                           fontSize: 12,
-                          color: AppColors.orange0,
+                          color: AppColors.secondary0,
                         ),
                       ),
                     ],
@@ -150,7 +150,7 @@ class _RoundIconButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: AppColors.purple7,
+        color: AppColors.primary700,
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),
@@ -158,7 +158,7 @@ class _RoundIconButton extends StatelessWidget {
           child: SizedBox(
             width: 34,
             height: 34,
-            child: Icon(icon, size: 18, color: AppColors.orange0),
+            child: Icon(icon, size: 18, color: AppColors.secondary0),
           ),
         ),
       ),

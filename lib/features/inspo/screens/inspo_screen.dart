@@ -214,7 +214,7 @@ class _InspoScreenState extends State<InspoScreen> {
             style: GoogleFonts.manrope(
               fontSize: 18,
               fontWeight: FontWeight.w500,
-              color: AppColors.orange0,
+              color: AppColors.secondary0,
             ),
           ),
           Text(
@@ -222,7 +222,7 @@ class _InspoScreenState extends State<InspoScreen> {
             style: GoogleFonts.instrumentSerif(
               fontSize: 40,
               fontStyle: FontStyle.italic,
-              color: AppColors.orange0,
+              color: AppColors.secondary0,
               height: 1.15,
             ),
           ),
@@ -234,12 +234,12 @@ class _InspoScreenState extends State<InspoScreen> {
                   controller: _searchCtrl,
                   textInputAction: TextInputAction.search,
                   onSubmitted: (_) => _load(),
-                  style: const TextStyle(color: AppColors.purple8),
+                style: const TextStyle(color: AppColors.primary800),
                   decoration: InputDecoration(
                     hintText: 'Search styles, brands....',
-                    hintStyle: const TextStyle(color: AppColors.gray4),
+                    hintStyle: const TextStyle(color: AppColors.neutral400),
                     filled: true,
-                    fillColor: AppColors.orange0,
+                    fillColor: AppColors.secondary0,
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -258,7 +258,7 @@ class _InspoScreenState extends State<InspoScreen> {
                       borderSide: BorderSide.none,
                     ),
                     suffixIcon: IconButton(
-                      icon: const Icon(Icons.search, color: AppColors.purple8),
+                      icon: const Icon(Icons.search, color: AppColors.primary800),
                       onPressed: () => _load(),
                     ),
                   ),
@@ -269,8 +269,8 @@ class _InspoScreenState extends State<InspoScreen> {
                 tooltip: 'Bookmarks',
                 icon: const Icon(Icons.bookmark_border),
                 style: IconButton.styleFrom(
-                  foregroundColor: AppColors.orange0,
-                  side: const BorderSide(color: AppColors.orange0),
+                  foregroundColor: AppColors.secondary0,
+                  side: const BorderSide(color: AppColors.secondary0),
                 ),
                 onPressed: _openBookmarks,
               ),
@@ -287,9 +287,9 @@ class _InspoScreenState extends State<InspoScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.purple8,
+          color: AppColors.primary800,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.orange0, width: 0.8),
+          border: Border.all(color: AppColors.secondary0, width: 0.8),
         ),
         child: Row(
           children: [
@@ -303,7 +303,7 @@ class _InspoScreenState extends State<InspoScreen> {
                     style: GoogleFonts.manrope(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.orange1,
+                      color: AppColors.secondary100,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -311,7 +311,7 @@ class _InspoScreenState extends State<InspoScreen> {
                     _bannerTitle,
                     style: GoogleFonts.instrumentSerif(
                       fontSize: 24,
-                      color: AppColors.orange3,
+                      color: AppColors.secondary300,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -320,7 +320,7 @@ class _InspoScreenState extends State<InspoScreen> {
                     style: GoogleFonts.manrope(
                       fontSize: 12,
                       height: 1.5,
-                      color: AppColors.orange1,
+                      color: AppColors.secondary100,
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -351,7 +351,7 @@ class _InspoScreenState extends State<InspoScreen> {
 
   Widget _bannerImage() {
     final placeholder = Container(
-      color: AppColors.purple7,
+      color: AppColors.primary700,
       child: const Center(child: Icon(Icons.checkroom, size: 36)),
     );
     final url = _bannerUrl;
@@ -370,7 +370,7 @@ class _InspoScreenState extends State<InspoScreen> {
             'Categories',
             style: GoogleFonts.instrumentSerif(
               fontSize: 26,
-              color: AppColors.orange0,
+              color: AppColors.secondary0,
             ),
           ),
           const SizedBox(height: 12),
@@ -383,9 +383,9 @@ class _InspoScreenState extends State<InspoScreen> {
                 label: Text(f),
                 selected: selected,
                 showCheckmark: false,
-                selectedColor: AppColors.purple0,
+                selectedColor: AppColors.primary0,
                 labelStyle: TextStyle(
-                  color: selected ? AppColors.purple8 : AppColors.orange0,
+                  color: selected ? AppColors.primary800 : AppColors.secondary0,
                   fontWeight: FontWeight.w600,
                 ),
                 onSelected: (_) => setState(() => _filter = f),

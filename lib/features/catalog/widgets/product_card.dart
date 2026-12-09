@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 
 class ProductCard extends StatelessWidget {
   const ProductCard({
@@ -20,7 +21,7 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const cardColor = Color(0xFF28182E);
+    
 
     // === Bungkus Container utama dengan Material dan InkWell untuk efek klik ===
     return Material(
@@ -31,12 +32,12 @@ class ProductCard extends StatelessWidget {
         onTap: () => onTap(product), // Panggil callback saat card diklik
         child: Container(
           decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFF49364F), width: 0.8),
+            color: AppColors.primary800,
+            borderRadius: BorderRadius.circular(0),
+            border: Border.all(color: AppColors.secondary900, width: 0.8),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x170F0714),
+                color: AppColors.primary900,
                 blurRadius: 16,
                 offset: Offset(0, 7),
               ),
@@ -74,7 +75,7 @@ class ProductCard extends StatelessWidget {
                         right: 14,
                         // === Favorite Button ===
                         child: Material(
-                          color: const Color(0xFFDCC8E6),
+                          color: AppColors.primary100,
                           shape: const CircleBorder(),
                           elevation: 2,
                           child: IconButton(
@@ -87,7 +88,7 @@ class ProductCard extends StatelessWidget {
                                   ? Icons.favorite
                                   : Icons.favorite_border,
                               size: 19,
-                              color: const Color(0xFF55295C),
+                              color: AppColors.primary800,
                             ),
                             constraints: const BoxConstraints.tightFor(
                               width: 38,
@@ -115,7 +116,7 @@ class ProductCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: Color(0xFFB79CBE),
+                                color: AppColors.primary100,
                                 fontSize: 9,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 1.05,
@@ -126,7 +127,7 @@ class ProductCard extends StatelessWidget {
                           Text(
                             _formatPrice(product.price),
                             style: const TextStyle(
-                              color: Color(0xFFF7F1F8),
+                              color: AppColors.primary50,
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
                             ),
@@ -139,8 +140,8 @@ class ProductCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: Color(0xFFFFFAFF),
-                          fontFamily: 'Georgia',
+                          color: AppColors.primary50,
+                          fontFamily: 'InstrumentSerif',
                           fontSize: 17,
                           height: 1.1,
                         ),
@@ -150,14 +151,14 @@ class ProductCard extends StatelessWidget {
                         children: [
                           const Icon(
                             Icons.star_rounded,
-                            color: Color(0xFFF1C97A),
+                            color: AppColors.secondary100,
                             size: 17,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             product.rating.toStringAsFixed(1),
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: AppColors.neutral0,
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
@@ -187,11 +188,11 @@ class _ImagePlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const ColoredBox(
-      color: Color(0xFF3A2A40),
+      color: AppColors.primary900,
       child: Center(
         child: Icon(
           Icons.checkroom_outlined,
-          color: Color(0xFFB79CBE),
+          color: AppColors.primary200,
           size: 34,
         ),
       ),

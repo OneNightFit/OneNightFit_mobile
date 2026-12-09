@@ -24,7 +24,7 @@ class AppNetworkImage extends StatelessWidget {
     final placeholder = Container(
       width: width,
       height: boxHeight,
-      color: AppColors.purple7,
+      color: AppColors.primary700,
       child: const Center(child: Icon(Icons.broken_image_outlined, size: 40)),
     );
     if (url.isEmpty) return placeholder;

@@ -156,7 +156,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
           ),
           action: SnackBarAction(
             label: 'Urungkan',
-            textColor: AppColors.purple0,
+            textColor: AppColors.primary0,
             onPressed: _undo(post),
           ),
         ),
@@ -230,9 +230,9 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                     label: Text(f),
                     selected: selected,
                     showCheckmark: false,
-                    selectedColor: AppColors.purple0,
+                    selectedColor: AppColors.primary0,
                     labelStyle: TextStyle(
-                      color: selected ? AppColors.purple8 : AppColors.orange0,
+                      color: selected ? AppColors.primary800 : AppColors.secondary0,
                       fontWeight: FontWeight.w600,
                     ),
                     onSelected: (_) => setState(() => _filter = f),
@@ -250,7 +250,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.orange1,
+                color: AppColors.secondary100,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -259,7 +259,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                   Text(
                     _sortLabel(_sort),
                     style: const TextStyle(
-                      color: AppColors.purple8,
+                      color: AppColors.primary800,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -267,7 +267,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                   const Icon(
                     Icons.keyboard_arrow_down,
                     size: 16,
-                    color: AppColors.purple8,
+                    color: AppColors.primary800,
                   ),
                 ],
               ),
@@ -380,7 +380,7 @@ class _EmptyState extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: const BoxDecoration(
-              color: AppColors.purple8,
+              color: AppColors.primary800,
               shape: BoxShape.circle,
             ),
             child: const Icon(Icons.bookmark_border, size: 32),
