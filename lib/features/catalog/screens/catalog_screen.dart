@@ -26,11 +26,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
   bool _isLoading = true;
   String? _error;
 
-  static const Color _bgColor = Color(0xFF0D000E);
-  static const Color _brandPurple = Color(0xFF4F0156);
-  static const Color _unselectedSizeBg = Color(0xFF700070);
-  static const Color _textPrimary = Color(0xFFFFFAFF);
-  static const Color _textSecondary = Color(0xFFE7DEE9);
+  static const Color _bgColor = AppColors.primary900;
+  static const Color _brandPurple = AppColors.primary500;
+  static const Color _unselectedSizeBg = AppColors.primary700;
+  static const Color _textPrimary = AppColors.neutral0;
+  static const Color _textSecondary = AppColors.neutral300;
 
   @override
   void initState() {
@@ -173,7 +173,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     return Scaffold(
       backgroundColor: _bgColor,
       appBar: AppBar(
-        backgroundColor: _brandPurple,
+        backgroundColor: AppColors.primary700,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: _textPrimary),
@@ -264,7 +264,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       hintStyle: const TextStyle(color: Color(0xFF8B7F8F)),
                       prefixIcon: const Icon(
                         Icons.search_rounded,
-                        color: Color(0xFF665A6D),
+                        color: AppColors.primary800,
                       ),
                       suffixIcon: _searchController.text.isEmpty
                           ? null
