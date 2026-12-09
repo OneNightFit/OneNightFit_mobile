@@ -224,17 +224,20 @@ class CartItemTile extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          FilledButton(
-                            onPressed: busy ? null : onRemove,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: CartColors.delete,
-                              foregroundColor: Colors.white,
-                              visualDensity: VisualDensity.compact,
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.zero,
+                          RepaintBoundary(
+                            child: FilledButton(
+                              key: ValueKey('delete-${item.id}'),
+                              onPressed: onRemove,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: CartColors.delete,
+                                foregroundColor: Colors.white,
+                                visualDensity: VisualDensity.compact,
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.zero,
+                                ),
                               ),
+                              child: const Text('Delete'),
                             ),
-                            child: const Text('Delete'),
                           ),
                         ],
                       ),
@@ -417,28 +420,16 @@ class CartRecommendationSection extends StatelessWidget {
             style: TextStyle(color: CartColors.muted, fontSize: 12),
           ),
           const SizedBox(height: 12),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final quarterWidth = (constraints.maxWidth - 30) / 4;
-              final cardWidth = quarterWidth < 150 ? 150.0 : quarterWidth;
-              final imageHeight = cardWidth * 0.72;
-
-              return SizedBox(
-                height: imageHeight + 90,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.zero,
-                  itemCount: items.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(width: 10),
-                  itemBuilder: (context, index) => _RecommendationCard(
-                    item: items[index],
-                    width: cardWidth,
-                    imageHeight: imageHeight,
-                  ),
-                ),
-              );
-            },
+          SizedBox(
+            height: 210,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.zero,
+              itemCount: items.length,
+              separatorBuilder: (context, index) => const SizedBox(width: 10),
+              itemBuilder: (context, index) =>
+                  _RecommendationCard(item: items[index]),
+            ),
           ),
         ],
       ),
@@ -447,20 +438,14 @@ class CartRecommendationSection extends StatelessWidget {
 }
 
 class _RecommendationCard extends StatelessWidget {
-  const _RecommendationCard({
-    required this.item,
-    required this.width,
-    required this.imageHeight,
-  });
+  const _RecommendationCard({required this.item});
 
   final CartRecommendation item;
-  final double width;
-  final double imageHeight;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: width,
+      width: 130,
       decoration: BoxDecoration(
         color: CartColors.card,
         border: Border.all(color: CartColors.cardBorder),
@@ -469,8 +454,8 @@ class _RecommendationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: width,
-            height: imageHeight,
+            width: 130,
+            height: 120,
             child: Image.network(
               item.image,
               fit: BoxFit.cover,
