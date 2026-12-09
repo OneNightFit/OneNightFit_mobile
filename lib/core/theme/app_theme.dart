@@ -123,6 +123,10 @@ class AppTheme {
         hintStyle: const TextStyle(color: AppColors.neutral400),
         helperStyle: const TextStyle(color: AppColors.neutral100),
         counterStyle: const TextStyle(color: AppColors.neutral100),
+        errorStyle: const TextStyle(
+          color: AppColors.danger, // atau ganti ke AppColors.danger jika ingin merah
+          fontSize: 12,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: AppColors.primary200),
@@ -132,6 +136,14 @@ class AppTheme {
           borderSide: const BorderSide(color: AppColors.primary300),
         ),
         focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.secondary300, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.secondary300),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: AppColors.secondary300, width: 1.5),
         ),
@@ -153,6 +165,19 @@ class AppTheme {
 
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: AppColors.secondary300),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColors.danger, // atau AppColors.primary850 jika ingin ungu gelap
+        contentTextStyle: TextStyle(
+          fontFamily: manrope,
+          color: AppColors.secondary0,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
       ),
     );
   }
