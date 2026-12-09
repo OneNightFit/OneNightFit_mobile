@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:onenightfit_mobile/core/config/api_config.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/features/cart/models/rental_history_model.dart';
+import 'package:onenightfit_mobile/features/cart/models/seller_report_model.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 
 class RentalHistoryService {
@@ -22,8 +23,7 @@ class RentalHistoryService {
     };
   }
 
-  /// Riwayat rental sesuai role yang login: buyer melihat pesanannya,
-  /// seller melihat rental dari produk miliknya.
+  /// Riwayat rental sesuai role yang login.
   Future<RentalHistoryResult> fetchRentals() async {
     final response = await _send(
       () => _client.get(Uri.parse(ApiConfig.cartRentals), headers: _headers()),
@@ -41,8 +41,32 @@ class RentalHistoryService {
         headers: _headers(),
       ),
     );
+    _ensureOk(response, _decode(response.body), 'Gagal mengembalikan produk');
+  }
+
+  /// Seller menyetujui rental pending untuk produk miliknya.
+  Future<void> approveRental(int rentalId) async {
+    final response = await _send(
+      () => _client.post(
+        Uri.parse(ApiConfig.cartRentalApprove(rentalId)),
+        headers: _headers(),
+      ),
+    );
+    _ensureOk(response, _decode(response.body), 'Gagal menyetujui rental');
+  }
+
+  /// Ringkasan toko untuk seller: earnings, jumlah rental, grafik bulanan, dan item terlaris.
+  Future<SellerReport> fetchReport() async {
+    final response = await _send(
+      () => _client.get(Uri.parse(ApiConfig.cartRentalReport), headers: _headers()),
+    );
     final body = _decode(response.body);
-    _ensureOk(response, body, 'Gagal mengembalikan produk');
+    _ensureOk(response, body, 'Gagal memuat laporan toko');
+    final report = body['report'];
+    if (report is! Map<String, dynamic>) {
+      throw const CartException('Respons server tidak sesuai.');
+    }
+    return SellerReport.fromJson(report);
   }
 
   Future<http.Response> _send(Future<http.Response> Function() request) async {
