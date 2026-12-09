@@ -18,6 +18,7 @@ class CatalogScreen extends StatefulWidget {
 
 class _CatalogScreenState extends State<CatalogScreen> {
   final CatalogService _catalogService = CatalogService();
+  final TextEditingController _searchController = TextEditingController();
   List<Product> _products = <Product>[];
   final Set<String> _favoriteIds = <String>{};
   final Set<String> _wishlistUpdatingIds = <String>{};
@@ -38,13 +39,28 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   List<Product> get _visibleProducts {
+    final query = _searchController.text.trim().toLowerCase();
     final products = AuthService.isSeller
         ? _products.where((product) => product.isOwner)
         : _products;
-    if (_selectedCategory == 'All') return products.toList();
-    return products
-        .where((product) => product.categoryCode == _selectedCategory)
-        .toList();
+    return products.where((product) {
+      final matchesCategory =
+          _selectedCategory == 'All' ||
+          product.categoryCode == _selectedCategory;
+      final matchesSearch =
+          query.isEmpty ||
+          product.name.toLowerCase().contains(query) ||
+          product.description.toLowerCase().contains(query) ||
+          product.seller.toLowerCase().contains(query) ||
+          product.category.toLowerCase().contains(query);
+      return matchesCategory && matchesSearch;
+    }).toList();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadProducts() async {
@@ -232,6 +248,54 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       fontFamily: 'Manrope',
+                    ),
+                  ),
+                  const SizedBox(height: 17),
+                  TextField(
+                    controller: _searchController,
+                    textInputAction: TextInputAction.search,
+                    onChanged: (_) => setState(() {}),
+                    style: const TextStyle(
+                      color: Color(0xFF241A28),
+                      fontSize: 14,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Search outfits, brands...',
+                      hintStyle: const TextStyle(color: Color(0xFF8B7F8F)),
+                      prefixIcon: const Icon(
+                        Icons.search_rounded,
+                        color: Color(0xFF665A6D),
+                      ),
+                      suffixIcon: _searchController.text.isEmpty
+                          ? null
+                          : IconButton(
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() {});
+                              },
+                              icon: const Icon(Icons.close_rounded),
+                              color: const Color(0xFF665A6D),
+                              tooltip: 'Clear search',
+                            ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 13,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: const BorderSide(color: Color(0xFF9B879F)),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 23),
