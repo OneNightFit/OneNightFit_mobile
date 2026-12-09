@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/catalog_screen.dart';
-import 'package:onenightfit_mobile/screens/menu.dart';
+import 'package:onenightfit_mobile/screens/home_screen.dart';
 import 'package:onenightfit_mobile/screens/empty_page.dart';
 import 'package:onenightfit_mobile/features/inspo/screens/inspo_screen.dart';
 import 'package:onenightfit_mobile/features/auth/screens/login_screen.dart';
@@ -60,7 +60,7 @@ class LeftDrawer extends StatelessWidget {
             onTap: () {
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(builder: (context) => MyHomePage()),
+                MaterialPageRoute(builder: (context) => const HomeScreen()),
               );
             },
           ),
