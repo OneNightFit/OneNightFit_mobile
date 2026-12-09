@@ -54,6 +54,19 @@ class _RentalsScreenState extends State<RentalsScreen> {
     }
   }
 
+    static const List<String> _months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  String _formatDate(String iso) {
+    final parts = iso.split('-');
+    if (parts.length != 3) return iso;
+    final month = int.tryParse(parts[1]) ?? 0;
+    if (month < 1 || month > 12) return iso;
+    return '${parts[2]} ${_months[month - 1]} ${parts[0]}';
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!AuthService.isLoggedIn) {
@@ -200,7 +213,10 @@ class _RentalsScreenState extends State<RentalsScreen> {
                               children: [
                                 Text('${r.days} hari', style: const TextStyle(color: AppColors.gray1, fontSize: 12)),
                                 const SizedBox(width: 12),
-                                Text(r.rentalDate, style: const TextStyle(color: AppColors.gray1, fontSize: 12)),
+                                Text(
+                                  'Mulai ${_formatDate(r.rentalDate)}',
+                                  style: const TextStyle(color: AppColors.gray1, fontSize: 12),
+                                ),
                                 const Spacer(),
                                 Text(
                                   r.totalDisplay,
