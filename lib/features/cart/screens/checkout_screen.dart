@@ -21,7 +21,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   bool _submitting = false;
   String? _error;
 
-  /// Pilihan pengiriman per toko: slug toko -> 'pickup' atau 'delivery'.
+  /// Shipping choice per store: store slug -> 'pickup' or 'delivery'.
   final Map<String, String> _shipping = {};
   String? _payment;
 
@@ -514,7 +514,7 @@ class _SummaryCard extends StatelessWidget {
   final bool enabled;
   final ValueChanged<String> onPaymentChanged;
 
-  String _paymentTitle(String value) => value == 'qris' ? 'QRIS' : 'Tunai';
+  String _paymentTitle(String value) => value == 'qris' ? 'QRIS' : 'Cash';
 
   String _paymentSubtitle(String value) =>
       value == 'qris' ? 'All e-wallet and m-banking' : 'Cash on delivery';

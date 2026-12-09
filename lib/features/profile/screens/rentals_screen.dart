@@ -45,7 +45,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
     try {
       await _service.approveRental(rental.id);
       if (!mounted) return;
-      _showMessage('${rental.productName} disetujui.');
+      _showMessage('${rental.productName} approved.');
       await _refresh();
     } on CartException catch (e) {
       if (!mounted) return;
@@ -61,7 +61,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
     try {
       await _service.returnRental(rental.id);
       if (!mounted) return;
-      _showMessage('${rental.productName} sudah dikembalikan.');
+      _showMessage('${rental.productName} has been returned.');
       await _refresh();
     } on CartException catch (e) {
       if (!mounted) return;
@@ -81,12 +81,12 @@ class _RentalsScreenState extends State<RentalsScreen> {
     switch (status) {
       case 'pending':
         return isSeller
-            ? 'Menunggu persetujuan'
-            : 'Menunggu persetujuan seller';
+            ? 'Waiting for approval'
+            : 'Waiting for seller approval';
       case 'approved':
         return 'Sedang disewa';
       case 'returned':
-        return 'Dikembalikan';
+        return 'Returned';
       default:
         return status;
     }
@@ -131,9 +131,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
   Widget build(BuildContext context) {
     if (!AuthService.isLoggedIn) {
       return const Scaffold(
-        body: Center(
-          child: Text('Silakan login untuk melihat riwayat rental.'),
-        ),
+        body: Center(child: Text('Please log in to view your rental history.')),
       );
     }
 
@@ -243,7 +241,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
         if (snapshot.hasError) {
           final error = snapshot.error;
           final message = error is CartException && error.statusCode == 500
-              ? 'Laporan toko sedang tidak tersedia. Riwayat rental tetap dapat digunakan.'
+              ? 'The shop report is currently unavailable. Rental history is still available.'
               : error is CartException
               ? error.message
               : error.toString();
@@ -333,7 +331,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
             Row(
               children: [
                 Text(
-                  '${r.days} hari',
+                  '${r.days} days',
                   style: const TextStyle(
                     color: AppColors.neutral300,
                     fontSize: 12,
@@ -341,7 +339,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  'Mulai ${_formatDate(r.rentalDate)}',
+                  'Started ${_formatDate(r.rentalDate)}',
                   style: const TextStyle(
                     color: AppColors.neutral300,
                     fontSize: 12,
@@ -362,7 +360,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: _actionButton(
-                  label: busy ? 'Memproses...' : 'Approve',
+                  label: busy ? 'Processing...' : 'Approve',
                   color: AppColors.secondary400,
                   onPressed: busy ? null : () => _approveRental(r),
                 ),
@@ -373,7 +371,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: _actionButton(
-                  label: busy ? 'Memproses...' : 'Kembalikan produk',
+                  label: busy ? 'Processing...' : 'Return product',
                   color: AppColors.secondary300,
                   onPressed: busy ? null : () => _returnRental(r),
                 ),
