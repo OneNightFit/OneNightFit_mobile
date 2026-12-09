@@ -29,6 +29,13 @@ class AppColors {
   static const gray8 = Color(0xFF333333);
   static const gray9 = Color(0xFF1A1A1A);
 
+  // Semantic
+  // Semantic
+  static const Color danger = Color(0xFFB73A3A);
+  static const Color buttonSecondaryHovered = Color(0xFFDBA282);
+  // Overlay 20% hitam di atas #B73A3A
+  static const Color buttonDangerHovered = Color(0xFF922E2E);
+
   // Gradien tombol
   static const buttonGradient = LinearGradient(
     colors: [purple2, orange4],
