@@ -3,6 +3,7 @@ import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/auth/widgets/auth_widget.dart';
 import 'package:onenightfit_mobile/features/profile/screens/profile_screen.dart';
 import 'package:onenightfit_mobile/features/profile/services/profile_service.dart';
+import 'package:onenightfit_mobile/screens/home_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -56,9 +57,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
 
       if (!mounted) return;
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const ProfileScreen()),
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
         (route) => false,
       );
     } on ApiException catch (e) {
