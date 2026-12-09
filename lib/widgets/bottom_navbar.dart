@@ -15,7 +15,10 @@ class BottomNavbar extends StatelessWidget {
   final BottomNavDestination currentDestination;
 
   void _navigate(BuildContext context, BottomNavDestination destination) {
-    if (destination == currentDestination) return;
+    if (destination == currentDestination &&
+        destination != BottomNavDestination.home) {
+      return;
+    }
 
     final Widget page = switch (destination) {
       BottomNavDestination.home => const HomeScreen(),
@@ -26,7 +29,9 @@ class BottomNavbar extends StatelessWidget {
     };
 
     final route = MaterialPageRoute<void>(builder: (_) => page);
-    if (destination == BottomNavDestination.profile) {
+    if (destination == BottomNavDestination.home) {
+      Navigator.pushAndRemoveUntil(context, route, (_) => false);
+    } else if (destination == BottomNavDestination.profile) {
       Navigator.push(context, route);
     } else {
       Navigator.pushReplacement(context, route);
