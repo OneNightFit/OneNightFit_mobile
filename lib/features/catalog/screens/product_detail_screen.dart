@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/product_form.dart';
 import 'package:onenightfit_mobile/features/catalog/services/catalog_services.dart';
-import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final Product product;
@@ -17,9 +17,9 @@ class ProductDetailScreen extends StatefulWidget {
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final List<String> _sizes = ['S', 'M', 'L', 'XL'];
   final CatalogService _catalogService = CatalogService();
+  final CartService _cartService = CartService();
   late Product _product;
   String _selectedSize = 'M';
-  final CartService _cartService = CartService();
   bool _isAddingToCart = false;
   bool _isSavingProduct = false;
   bool _isDeletingProduct = false;
@@ -67,6 +67,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   Future<void> _handleAddToCart() async {
+    if (_isAddingToCart) return;
     setState(() => _isAddingToCart = true);
     try {
       await _cartService.addItem(_product.id, size: _selectedSize);

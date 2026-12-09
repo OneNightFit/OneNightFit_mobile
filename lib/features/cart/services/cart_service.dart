@@ -8,9 +8,10 @@ import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/features/cart/models/cart_model.dart';
 
 class CartException implements Exception {
-  const CartException(this.message);
+  const CartException(this.message, {this.statusCode});
 
   final String message;
+  final int? statusCode;
 
   @override
   String toString() => message;

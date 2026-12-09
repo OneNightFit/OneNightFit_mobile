@@ -13,13 +13,6 @@ import 'package:onenightfit_mobile/screens/home_screen.dart';
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
 
-  void _goTo(BuildContext context, String title) {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => EmptyPage(title: title)),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -89,6 +82,30 @@ class LeftDrawer extends StatelessWidget {
               );
             },
           ),
+          if (AuthService.isLoggedIn)
+            ListTile(
+              leading: const Icon(Icons.person_outline),
+              title: const Text('Profile'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                );
+              },
+            ),
+          if (!AuthService.isLoggedIn)
+            ListTile(
+              leading: const Icon(Icons.login),
+              title: const Text('Login / Sign Up'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                );
+              },
+            ),
           ListTile(
             leading: const Icon(Icons.dashboard_outlined),
             title: const Text('Inspo', style: TextStyle(fontFamily: 'Manrope')),
@@ -112,17 +129,20 @@ class LeftDrawer extends StatelessWidget {
               );
             },
           ),
-        if (AuthService.isLoggedIn && AuthService.isBuyer)
-          ListTile(
-            leading: const Icon(Icons.shopping_cart_outlined),
-            title: const Text('Cart', style: TextStyle(fontFamily: 'Manrope')),
-            onTap: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const CartScreen()),
-              );
-            },
-          ),
+          if (AuthService.isLoggedIn && AuthService.isBuyer)
+            ListTile(
+              leading: const Icon(Icons.shopping_cart_outlined),
+              title: const Text(
+                'Cart',
+                style: TextStyle(fontFamily: 'Manrope'),
+              ),
+              onTap: () {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => const CartScreen()),
+                );
+              },
+            ),
           const Divider(),
           if (AuthService.isLoggedIn) ...[
             const Divider(),
