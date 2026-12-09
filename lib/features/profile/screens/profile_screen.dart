@@ -123,9 +123,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             CircleAvatar(
               radius: 36,
-              backgroundColor: Theme.of(
-                context,
-              ).colorScheme.primary.withOpacity(0.2),
+              backgroundColor: Theme.of(context).colorScheme.primary
+                  .withOpacity(0.2),
               child: Icon(
                 isSeller ? Icons.storefront : Icons.person,
                 size: 36,
@@ -135,31 +134,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 12),
             Text(
               displayName,
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
               '@${profile.username}',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: Colors.grey),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: Colors.grey),
             ),
             if (isSeller && profile.shopName.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
                 profile.shopName,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w600),
               ),
             ],
             const SizedBox(height: 10),
             Chip(
               label: Text(
                 isSeller ? 'SELLER' : 'BUYER',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
               ),
             ),
           ],
@@ -182,9 +181,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 isSeller
                     ? 'Informasi Toko & Kontak'
                     : 'Informasi Pribadi & Preferensi',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
             ),
             if (isSeller) ...[
@@ -282,19 +280,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               },
             ),
           ],
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.grid_view_outlined),
-            title: const Text('My Post'),
-            subtitle: const Text('Lihat dan kelola postingan inspo kamu'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const MyPostsScreen()),
-              );
-            },
-          ),
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.grid_view_outlined),
