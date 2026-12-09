@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/core/config/api_config.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 
-/// Image.network dengan fallback Flutter Web (CORS) + placeholder.
-///
-/// [placeholderHeight] dipakai untuk tinggi placeholder/loading saat [height]
-/// tidak diberikan (mis. gambar di halaman detail).
 class AppNetworkImage extends StatelessWidget {
   const AppNetworkImage(
     this.url, {
@@ -22,19 +18,26 @@ class AppNetworkImage extends StatelessWidget {
   final BoxFit fit;
   final double? placeholderHeight;
 
-  /// Kalau backend HTTPS tapi URL gambar dari server masih http://,
-  /// naikkan ke https:// (Android memblokir HTTP polos).
+  /// URL gambar upload dari backend kadang http:// atau localhost.
+  /// Tulis ulang supaya selalu memakai skema + host + port dari API_BASE_URL.
+  /// Gambar eksternal (Fake Store, dll.) dibiarkan.
   static String _normalize(String url) {
     final uri = Uri.tryParse(url);
     final base = Uri.tryParse(ApiConfig.baseUrl);
-    if (uri != null &&
-        base != null &&
-        uri.scheme == 'http' &&
-        base.scheme == 'https' &&
-        uri.host == base.host) {
-      return uri.replace(scheme: 'https', port: null).toString();
-    }
-    return url;
+    if (uri == null || base == null || !uri.hasAuthority) return url;
+
+    const localHosts = {'localhost', '127.0.0.1', '10.0.2.2'};
+    final isBackendImage =
+        uri.host == base.host || localHosts.contains(uri.host);
+    if (!isBackendImage) return url;
+
+    return Uri(
+      scheme: base.scheme,
+      host: base.host,
+      port: base.hasPort ? base.port : null,
+      path: uri.path,
+      query: uri.hasQuery ? uri.query : null,
+    ).toString();
   }
 
   @override
