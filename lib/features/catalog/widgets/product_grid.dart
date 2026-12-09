@@ -21,12 +21,12 @@ class ProductGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 112),
+      padding: const EdgeInsets.fromLTRB(40, 4, 40, 112),
       sliver: SliverGrid(
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
-          crossAxisSpacing: 13,
-          mainAxisSpacing: 14,
+          crossAxisSpacing: 16,
+          mainAxisSpacing: 18,
           mainAxisExtent: 310, // Sesuaikan ukuran card
         ),
         delegate: SliverChildBuilderDelegate((context, index) {

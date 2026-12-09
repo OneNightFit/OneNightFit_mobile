@@ -170,6 +170,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     return Scaffold(
       backgroundColor: _bgColor,
       appBar: AppBar(
+        centerTitle: true,
         backgroundColor: AppColors.primary700,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -178,8 +179,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
           'OneNightFit',
           style: TextStyle(
             color: _textPrimary,
-            fontSize: 17,
+            fontSize: 16,
             fontWeight: FontWeight.w700,
+            fontFamily: 'Manrope',
             letterSpacing: 0.2,
           ),
         ),
@@ -223,7 +225,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 17, 20, 0),
+              padding: const EdgeInsets.fromLTRB(40, 40, 40, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
