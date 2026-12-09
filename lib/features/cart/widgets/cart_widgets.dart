@@ -224,17 +224,20 @@ class CartItemTile extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          FilledButton(
-                            onPressed: busy ? null : onRemove,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: CartColors.delete,
-                              foregroundColor: Colors.white,
-                              visualDensity: VisualDensity.compact,
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.zero,
+                          RepaintBoundary(
+                            child: FilledButton(
+                              key: ValueKey('delete-${item.id}'),
+                              onPressed: onRemove,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: CartColors.delete,
+                                foregroundColor: Colors.white,
+                                visualDensity: VisualDensity.compact,
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.zero,
+                                ),
                               ),
+                              child: const Text('Delete'),
                             ),
-                            child: const Text('Delete'),
                           ),
                         ],
                       ),
@@ -421,6 +424,7 @@ class CartRecommendationSection extends StatelessWidget {
             height: 210,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.zero,
               itemCount: items.length,
               separatorBuilder: (context, index) => const SizedBox(width: 10),
               itemBuilder: (context, index) =>
