@@ -3,7 +3,7 @@ import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/cart/models/cart_model.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 import 'package:onenightfit_mobile/features/cart/widgets/cart_widgets.dart';
-import 'package:onenightfit_mobile/widgets/left_drawer.dart';
+import 'package:onenightfit_mobile/features/catalog/screens/catalog_screen.dart';
 import 'package:onenightfit_mobile/features/cart/screens/checkout_screen.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 
@@ -212,6 +212,13 @@ class _CartScreenState extends State<CartScreen> {
       appBar: AppBar(
         backgroundColor: CartColors.header,
         iconTheme: const IconThemeData(color: Colors.white),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back to catalog',
+          onPressed: () => Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const CatalogScreen()),
+          ),
+        ),
         title: ShaderMask(
           blendMode: BlendMode.srcIn,
           shaderCallback: (bounds) => const LinearGradient(
@@ -231,7 +238,6 @@ class _CartScreenState extends State<CartScreen> {
           ),
         ),
       ),
-      drawer: const LeftDrawer(),
       body: _buildBody(cart),
       bottomNavigationBar: cart == null || cart.isEmpty
           ? null

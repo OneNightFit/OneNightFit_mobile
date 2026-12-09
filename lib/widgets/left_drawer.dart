@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/catalog_screen.dart';
-import 'package:onenightfit_mobile/screens/menu.dart';
+import 'package:onenightfit_mobile/screens/home_screen.dart';
 import 'package:onenightfit_mobile/features/inspo/screens/inspo_screen.dart';
 import 'package:onenightfit_mobile/features/auth/screens/login_screen.dart';
 import 'package:onenightfit_mobile/features/profile/screens/profile_screen.dart';
@@ -52,34 +52,34 @@ class LeftDrawer extends StatelessWidget {
             onTap: () {
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(builder: (context) => MyHomePage()),
+                MaterialPageRoute(builder: (context) => const HomeScreen()),
               );
             },
           ),
-        if (AuthService.isLoggedIn)
-          ListTile(
-            leading: const Icon(Icons.person_outline),
-            title: const Text('Profile'),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ProfileScreen()),
-              );
-            },
-          ),
-        if (!AuthService.isLoggedIn)
-          ListTile(
-            leading: const Icon(Icons.login),
-            title: const Text('Login / Sign Up'),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginScreen()),
-              );
-            },
-          ),
+          if (AuthService.isLoggedIn)
+            ListTile(
+              leading: const Icon(Icons.person_outline),
+              title: const Text('Profile'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                );
+              },
+            ),
+          if (!AuthService.isLoggedIn)
+            ListTile(
+              leading: const Icon(Icons.login),
+              title: const Text('Login / Sign Up'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                );
+              },
+            ),
           ListTile(
             leading: const Icon(Icons.dashboard_outlined),
             title: const Text('Inspo', style: TextStyle(fontFamily: 'Manrope')),
@@ -103,17 +103,20 @@ class LeftDrawer extends StatelessWidget {
               );
             },
           ),
-        if (AuthService.isLoggedIn && AuthService.isBuyer)
-          ListTile(
-            leading: const Icon(Icons.shopping_cart_outlined),
-            title: const Text('Cart', style: TextStyle(fontFamily: 'Manrope')),
-            onTap: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const CartScreen()),
-              );
-            },
-          ),
+          if (AuthService.isLoggedIn && AuthService.isBuyer)
+            ListTile(
+              leading: const Icon(Icons.shopping_cart_outlined),
+              title: const Text(
+                'Cart',
+                style: TextStyle(fontFamily: 'Manrope'),
+              ),
+              onTap: () {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => const CartScreen()),
+                );
+              },
+            ),
           const Divider(),
           if (AuthService.isLoggedIn) ...[
             const Divider(),
