@@ -25,11 +25,29 @@ class RentalHistoryService {
   /// Riwayat rental sesuai role yang login: buyer melihat pesanannya,
   /// seller melihat rental dari produk miliknya.
   Future<RentalHistoryResult> fetchRentals() async {
-    final http.Response response;
+    final response = await _send(
+      () => _client.get(Uri.parse(ApiConfig.cartRentals), headers: _headers()),
+    );
+    final body = _decode(response.body);
+    _ensureOk(response, body, 'Gagal memuat riwayat rental');
+    return RentalHistoryResult.fromJson(body);
+  }
+
+  /// Menandai rental approved sebagai dikembalikan. Buyer atau seller dari rental tersebut.
+  Future<void> returnRental(int rentalId) async {
+    final response = await _send(
+      () => _client.post(
+        Uri.parse(ApiConfig.cartRentalReturn(rentalId)),
+        headers: _headers(),
+      ),
+    );
+    final body = _decode(response.body);
+    _ensureOk(response, body, 'Gagal mengembalikan produk');
+  }
+
+  Future<http.Response> _send(Future<http.Response> Function() request) async {
     try {
-      response = await _client
-          .get(Uri.parse(ApiConfig.cartRentals), headers: _headers())
-          .timeout(_timeout);
+      return await request().timeout(_timeout);
     } on SocketException {
       throw const CartException('Tidak dapat terhubung ke server.');
     } on TimeoutException {
@@ -37,19 +55,17 @@ class RentalHistoryService {
     } on http.ClientException {
       throw const CartException('Tidak dapat terhubung ke server.');
     }
+  }
 
+  void _ensureOk(http.Response response, Map<String, dynamic> body, String fallback) {
     if (response.statusCode == 401) {
       throw const CartException('Sesi login habis, silakan login ulang.');
     }
-
-    final body = _decode(response.body);
     if (response.statusCode < 200 || response.statusCode >= 300 || body['ok'] != true) {
       throw CartException(
-        body['error']?.toString() ??
-            'Gagal memuat riwayat rental (kode ${response.statusCode}).',
+        body['error']?.toString() ?? '$fallback (kode ${response.statusCode}).',
       );
     }
-    return RentalHistoryResult.fromJson(body);
   }
 
   Map<String, dynamic> _decode(String raw) {
