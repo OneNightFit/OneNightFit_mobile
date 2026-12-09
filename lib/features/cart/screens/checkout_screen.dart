@@ -154,6 +154,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
       ),
       body: _buildBody(),
+      bottomNavigationBar: _buildBottomBar(),
     );
   }
 
@@ -179,9 +180,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
       );
     }
-
-    final missing = _missingChoice(checkout);
-    final canSubmit = missing == null && !_submitting;
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
@@ -209,54 +207,76 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           enabled: !_submitting,
           onPaymentChanged: (value) => setState(() => _payment = value),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Column(
-            children: [
-              canSubmit
-                  ? CartGradientButton(
-                      label: 'Checkout',
-                      onPressed: () => _submit(checkout),
-                    )
-                  : _DisabledButton(
-                      label: _submitting ? 'Processing...' : 'Checkout',
-                    ),
-              if (missing != null && !_submitting) ...[
-                const SizedBox(height: 10),
-                Text(
-                  missing,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: CartColors.warning,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
       ],
+    );
+  }
+
+  Widget? _buildBottomBar() {
+    final checkout = _checkout;
+    if (_loading || checkout == null || checkout.isEmpty) return null;
+
+    final missing = _missingChoice(checkout);
+    final canSubmit = missing == null && !_submitting;
+
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        decoration: const BoxDecoration(color: CartColors.header),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (missing != null && !_submitting) ...[
+              Text(
+                missing,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: CartColors.warning, fontSize: 13),
+              ),
+              const SizedBox(height: 10),
+            ],
+            _FullWidthButton(
+              label: _submitting ? 'Processing...' : 'Checkout',
+              onPressed: canSubmit ? () => _submit(checkout) : null,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
 
-/// Tombol checkout saat belum bisa ditekan: ungu redup, tanpa gradasi.
-class _DisabledButton extends StatelessWidget {
-  const _DisabledButton({required this.label});
+/// Tombol lebar penuh: gradasi saat aktif, ungu redup saat belum bisa ditekan.
+class _FullWidthButton extends StatelessWidget {
+  const _FullWidthButton({required this.label, required this.onPressed});
 
   final String label;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-      color: const Color(0xFF4A1A58),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: Color(0x99FFFFFF),
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
+    final enabled = onPressed != null;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: enabled ? CartColors.gradient : null,
+        color: enabled ? null : const Color(0xFF4A1A58),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Center(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: enabled ? Colors.white : const Color(0x99FFFFFF),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

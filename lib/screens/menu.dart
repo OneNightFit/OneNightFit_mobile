@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/widgets/left_drawer.dart';
 import 'package:onenightfit_mobile/widgets/item_card.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
 
 class MyHomePage extends StatelessWidget {
   MyHomePage({super.key});
@@ -8,7 +9,8 @@ class MyHomePage extends StatelessWidget {
   final List<ItemHomepage> items = [
     ItemHomepage("Inspo", Icons.dashboard),
     ItemHomepage("Catalog", Icons.checkroom),
-    ItemHomepage("Cart", Icons.add_shopping_cart),
+    if (AuthService.isLoggedIn && AuthService.isBuyer)
+          ItemHomepage("Cart", Icons.add_shopping_cart),
     ItemHomepage("Logout", Icons.logout),
   ];
 
