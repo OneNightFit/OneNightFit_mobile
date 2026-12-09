@@ -24,7 +24,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   bool _isSavingProduct = false;
   bool _isDeletingProduct = false;
   bool _isWishlisted = false;
-  bool _isAddingToCart = false;
   bool _isUpdatingWishlist = false;
 
   static const Color _bgColor = Color(0xFF0D000E);
