@@ -7,6 +7,7 @@ import 'package:onenightfit_mobile/features/catalog/screens/my_wishlist_screen.d
 import 'package:onenightfit_mobile/features/catalog/widgets/product_grid.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/widgets/bottom_navbar.dart';
+import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({super.key});
@@ -186,10 +187,23 @@ class _CatalogScreenState extends State<CatalogScreen> {
         currentDestination: BottomNavDestination.catalog,
       ),
       floatingActionButton: AuthService.isSeller
-          ? FloatingActionButton.extended(
-              onPressed: _addProduct,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Add Product'),
+          ? Container(
+              decoration: ShapeDecoration(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                gradient: AppColors.buttonGradient,
+              ),
+              child: FloatingActionButton.extended(
+                onPressed: _addProduct,
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Add Product', style: TextStyle(color: AppColors.neutral0)),
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                focusElevation: 0,
+                hoverElevation: 0,
+                highlightElevation: 0,
+              ),
             )
           : null,
       body: CustomScrollView(
@@ -204,10 +218,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     'Catalog',
                     style: TextStyle(
                       color: _textPrimary,
-                      fontFamily: 'Georgia',
+                      fontFamily: 'InstrumentSerif',
                       fontSize: 36,
                       height: 1.1,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 7),
