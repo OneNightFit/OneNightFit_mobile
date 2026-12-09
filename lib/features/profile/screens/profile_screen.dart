@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/auth/screens/login_screen.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/my_wishlist_screen.dart';
 import 'package:onenightfit_mobile/features/profile/models/profile_model.dart';
 import 'package:onenightfit_mobile/features/profile/screens/change_password_screen.dart';
 import 'package:onenightfit_mobile/features/profile/screens/edit_profile_screen.dart';
+import 'package:onenightfit_mobile/features/profile/screens/my_post_screen.dart';
 import 'package:onenightfit_mobile/features/profile/screens/rentals_screen.dart';
 import 'package:onenightfit_mobile/features/profile/screens/shop_report_screen.dart';
 import 'package:onenightfit_mobile/features/profile/services/profile_service.dart';
-import 'package:onenightfit_mobile/features/profile/screens/my_post_screen.dart';
 import 'package:onenightfit_mobile/widgets/bottom_navbar.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -39,6 +40,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
       MaterialPageRoute(builder: (_) => const LoginScreen()),
       (route) => false,
     );
+  }
+
+  Future<void> _openEditProfile(UserProfile profile) async {
+    final updated = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EditProfileScreen(profile: profile),
+      ),
+    );
+    if (updated == true) {
+      _reloadProfile();
+    }
   }
 
   @override
@@ -96,6 +109,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           final profile = snapshot.data!;
           final isSeller =
               profile.isSeller || profile.role.toLowerCase() == 'seller';
+          final isCheckoutDataIncomplete = !isSeller &&
+              (profile.phoneNumber.trim().isEmpty ||
+                  profile.city.trim().isEmpty);
 
           return RefreshIndicator(
             onRefresh: () async => _reloadProfile(),
@@ -104,6 +120,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 _buildHeaderCard(profile, isSeller),
                 const SizedBox(height: 16),
+                if (isCheckoutDataIncomplete) ...[
+                  _buildCheckoutRequiredBanner(profile),
+                  const SizedBox(height: 16),
+                ],
                 _buildDetailsCard(profile, isSeller),
                 const SizedBox(height: 16),
                 _buildMenuCard(profile, isSeller),
@@ -111,6 +131,59 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildCheckoutRequiredBanner(UserProfile profile) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.primary850,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: AppColors.secondary300.withValues(alpha: 0.7),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.warning_amber_rounded,
+                color: AppColors.secondary300,
+                size: 20,
+              ),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Lengkapi Phone Number dan City terlebih dahulu agar dapat melakukan penyewaan.',
+                  style: TextStyle(
+                    color: AppColors.secondary0,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => _openEditProfile(profile),
+              icon: const Icon(Icons.edit_outlined, size: 16),
+              label: const Text('Lengkapi Sekarang'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.secondary300,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -128,7 +201,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             CircleAvatar(
               radius: 36,
               backgroundColor: Theme.of(context).colorScheme.primary
-                  .withOpacity(0.2),
+                  .withValues(alpha: 0.2),
               child: Icon(
                 isSeller ? Icons.storefront : Icons.person,
                 size: 36,
@@ -215,8 +288,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             _buildInfoTile(
               icon: Icons.location_on_outlined,
-              label: 'Address',
-              value: profile.address.isNotEmpty ? profile.address : '-',
+              label: 'City',
+              value: profile.city.isNotEmpty ? profile.address : '-',
             ),
             if (!isSeller) ...[
               _buildInfoTile(
@@ -302,17 +375,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             leading: const Icon(Icons.edit_outlined),
             title: const Text('Edit Profile'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () async {
-              final updated = await Navigator.push<bool>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => EditProfileScreen(profile: profile),
-                ),
-              );
-              if (updated == true) {
-                _reloadProfile();
-              }
-            },
+            onTap: () => _openEditProfile(profile),
           ),
           const Divider(height: 1),
           ListTile(
