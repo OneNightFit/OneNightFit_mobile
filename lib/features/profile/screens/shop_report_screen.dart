@@ -357,7 +357,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                   ),
                 ),
                 Text(
-                  rental.renterName ?? '-',
+                  rental.storeName,
                   style: const TextStyle(fontSize: 12, color: AppColors.gray4),
                 ),
               ],
