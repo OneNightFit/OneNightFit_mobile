@@ -138,18 +138,18 @@ class CartService {
     try {
       return await send().timeout(_timeout);
     } on SocketException {
-      throw const CartException('Tidak dapat terhubung ke server.');
+      throw const CartException('Unable to connect to the server.');
     } on TimeoutException {
-      throw const CartException('Koneksi ke server terlalu lama.');
+      throw const CartException('The connection to the server timed out.');
     } on http.ClientException {
-      throw const CartException('Tidak dapat terhubung ke server.');
+      throw const CartException('Unable to connect to the server.');
     }
   }
 
   Map<String, dynamic> _requireMap(Map<String, dynamic> body, String key) {
     final value = body[key];
     if (value is! Map<String, dynamic>) {
-      throw const CartException('Respons server tidak sesuai.');
+      throw const CartException('The server returned an unexpected response.');
     }
     return value;
   }
@@ -165,10 +165,10 @@ class CartService {
 
   String _errorMessage(int statusCode, Map<String, dynamic> body) {
     if (statusCode == 401) {
-      return 'Sesi login habis, silakan login ulang.';
+      return 'Your login session has expired. Please log in again.';
     }
     if (statusCode == 403) {
-      return (body['detail'] ?? 'Akses ke keranjang tidak diizinkan.')
+      return (body['detail'] ?? 'You are not allowed to access this cart.')
           .toString();
     }
 
@@ -188,6 +188,6 @@ class CartService {
         return value.first.toString();
       }
     }
-    return 'Terjadi kesalahan (kode $statusCode).';
+    return 'Something went wrong (code $statusCode).';
   }
 }

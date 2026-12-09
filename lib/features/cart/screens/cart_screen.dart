@@ -198,7 +198,7 @@ class _CartScreenState extends State<CartScreen> {
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              'Silakan login sebagai buyer untuk mengakses keranjang.',
+              'Please log in as a buyer to access your cart.',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white),
             ),
@@ -279,7 +279,7 @@ class _CartScreenState extends State<CartScreen> {
             const SizedBox(height: 120),
             const Center(
               child: Text(
-                'Belum ada barang yang dimasukkan ke keranjang',
+                'There are no items in your cart yet.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: CartColors.muted),
               ),

@@ -10,7 +10,8 @@ import 'package:onenightfit_mobile/features/cart/models/seller_report_model.dart
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 
 class RentalHistoryService {
-  RentalHistoryService({http.Client? client}) : _client = client ?? http.Client();
+  RentalHistoryService({http.Client? client})
+    : _client = client ?? http.Client();
 
   final http.Client _client;
   static const Duration _timeout = Duration(seconds: 15);
@@ -29,7 +30,7 @@ class RentalHistoryService {
       () => _client.get(Uri.parse(ApiConfig.cartRentals), headers: _headers()),
     );
     final body = _decode(response.body);
-    _ensureOk(response, body, 'Gagal memuat riwayat rental');
+    _ensureOk(response, body, 'Failed to load rental history');
     return RentalHistoryResult.fromJson(body);
   }
 
@@ -41,7 +42,7 @@ class RentalHistoryService {
         headers: _headers(),
       ),
     );
-    _ensureOk(response, _decode(response.body), 'Gagal mengembalikan produk');
+    _ensureOk(response, _decode(response.body), 'Failed to return the product');
   }
 
   /// Seller menyetujui rental pending untuk produk miliknya.
@@ -52,19 +53,22 @@ class RentalHistoryService {
         headers: _headers(),
       ),
     );
-    _ensureOk(response, _decode(response.body), 'Gagal menyetujui rental');
+    _ensureOk(response, _decode(response.body), 'Failed to approve the rental');
   }
 
   /// Ringkasan toko untuk seller: earnings, jumlah rental, grafik bulanan, dan item terlaris.
   Future<SellerReport> fetchReport() async {
     final response = await _send(
-      () => _client.get(Uri.parse(ApiConfig.cartRentalReport), headers: _headers()),
+      () => _client.get(
+        Uri.parse(ApiConfig.cartRentalReport),
+        headers: _headers(),
+      ),
     );
     final body = _decode(response.body);
-    _ensureOk(response, body, 'Gagal memuat laporan toko');
+    _ensureOk(response, body, 'Failed to load the shop report');
     final report = body['report'];
     if (report is! Map<String, dynamic>) {
-      throw const CartException('Respons server tidak sesuai.');
+      throw const CartException('The server returned an unexpected response.');
     }
     return SellerReport.fromJson(report);
   }
@@ -73,19 +77,27 @@ class RentalHistoryService {
     try {
       return await request().timeout(_timeout);
     } on SocketException {
-      throw const CartException('Tidak dapat terhubung ke server.');
+      throw const CartException('Unable to connect to the server.');
     } on TimeoutException {
-      throw const CartException('Koneksi ke server terlalu lama.');
+      throw const CartException('The connection to the server timed out.');
     } on http.ClientException {
-      throw const CartException('Tidak dapat terhubung ke server.');
+      throw const CartException('Unable to connect to the server.');
     }
   }
 
-  void _ensureOk(http.Response response, Map<String, dynamic> body, String fallback) {
+  void _ensureOk(
+    http.Response response,
+    Map<String, dynamic> body,
+    String fallback,
+  ) {
     if (response.statusCode == 401) {
-      throw const CartException('Sesi login habis, silakan login ulang.');
+      throw const CartException(
+        'Your login session has expired. Please log in again.',
+      );
     }
-    if (response.statusCode < 200 || response.statusCode >= 300 || body['ok'] != true) {
+    if (response.statusCode < 200 ||
+        response.statusCode >= 300 ||
+        body['ok'] != true) {
       throw CartException(
         body['error']?.toString() ?? '$fallback (kode ${response.statusCode}).',
         statusCode: response.statusCode,

@@ -304,7 +304,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
         if (snapshot.hasError) {
           return OnfPanel(
             child: Text(
-              'Gagal memuat rental: ${snapshot.error}',
+              'Failed to load rentals: ${snapshot.error}',
               style: const TextStyle(color: AppColors.secondary100),
             ),
           );
