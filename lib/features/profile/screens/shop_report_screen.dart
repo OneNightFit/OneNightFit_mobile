@@ -93,7 +93,10 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                 const SizedBox(height: 4),
                 Text(
                   'A summary of how ${data.shopName.isNotEmpty ? data.shopName : "your shop"} is doing.',
-                  style: const TextStyle(color: AppColors.neutral100, fontSize: 13),
+                  style: const TextStyle(
+                    color: AppColors.neutral100,
+                    fontSize: 13,
+                  ),
                 ),
                 const SizedBox(height: 16),
 
@@ -279,81 +282,6 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                 const SizedBox(height: 16),
 
                 _buildRecentRentals(),
-                // Recent Rentals
-                OnfPanel(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Recent rentals',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.secondary100,
-                        ),
-                      ),
-                      const Divider(color: AppColors.primary700),
-                      if (recentRentals.isEmpty)
-                        const Text(
-                          'No rentals yet.',
-                          style: TextStyle(color: AppColors.neutral400),
-                        )
-                      else
-                        ...recentRentals.map((raw) {
-                          final r = raw as Map<String, dynamic>;
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${r['item'] ?? '-'}',
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColors.secondary0,
-                                        ),
-                                      ),
-                                      Text(
-                                        '${r['renter'] ?? '-'}',
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          color: AppColors.neutral400,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Text(
-                                      '${r['status'] ?? ''}',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.secondary300,
-                                      ),
-                                    ),
-                                    Text(
-                                      '${r['amount_display'] ?? ''}',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.neutral100,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          );
-                        }),
-                    ],
-                  ),
-                ),
               ],
             ),
           );
@@ -369,7 +297,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const OnfPanel(
             child: Center(
-              child: CircularProgressIndicator(color: AppColors.orange4),
+              child: CircularProgressIndicator(color: AppColors.secondary400),
             ),
           );
         }
@@ -377,7 +305,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
           return OnfPanel(
             child: Text(
               'Gagal memuat rental: ${snapshot.error}',
-              style: const TextStyle(color: AppColors.orange1),
+              style: const TextStyle(color: AppColors.secondary100),
             ),
           );
         }
@@ -392,14 +320,14 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.orange1,
+                  color: AppColors.secondary100,
                 ),
               ),
-              const Divider(color: AppColors.purple7),
+              const Divider(color: AppColors.primary700),
               if (rentals.isEmpty)
                 const Text(
                   'No rentals yet.',
-                  style: TextStyle(color: AppColors.gray4),
+                  style: TextStyle(color: AppColors.neutral400),
                 )
               else
                 ...rentals.map(_rentalRow),
@@ -428,12 +356,15 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                   rental.productName,
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.orange0,
+                    color: AppColors.secondary0,
                   ),
                 ),
                 Text(
                   rental.storeName,
-                  style: const TextStyle(fontSize: 12, color: AppColors.gray4),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.neutral400,
+                  ),
                 ),
               ],
             ),
@@ -448,7 +379,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.purple1),
+                    border: Border.all(color: AppColors.primary100),
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: const Text(
@@ -456,7 +387,7 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.orange1,
+                      color: AppColors.secondary100,
                     ),
                   ),
                 ),
@@ -467,12 +398,15 @@ class _ShopReportScreenState extends State<ShopReportScreen> {
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.orange3,
+                    color: AppColors.secondary300,
                   ),
                 ),
               Text(
                 rental.totalDisplay,
-                style: const TextStyle(fontSize: 12, color: AppColors.gray1),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.neutral300,
+                ),
               ),
               if (isPending) ...[
                 const SizedBox(height: 8),

@@ -97,12 +97,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
       case 'approved':
         return AppColors.secondary400;
       case 'returned':
-        return AppColors.purple1;
-      case 'completed':
         return AppColors.primary100;
-      case 'cancelled':
-      case 'rejected':
-        return Colors.redAccent;
       default:
         return AppColors.secondary300;
     }
@@ -218,81 +213,13 @@ class _RentalsScreenState extends State<RentalsScreen> {
                         child: Text(
                           isSeller ? 'No rentals of your products yet.' : 'No rental history yet. Browse our catalog to rent your first outfit!',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: AppColors.neutral100),
+                          style: const TextStyle(color: AppColors.neutral300),
                         ),
                       ),
                     ),
                   )
                 else
                   ...rentals.map((r) => _buildRentalCard(r, isSeller)),
-                  ...rentals.map((r) {
-                    final badgeColor = _statusColor(r.status);
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: OnfPanel(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    r.itemName,
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.secondary0,
-                                    ),
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: badgeColor.withValues(alpha: 0.16),
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: badgeColor),
-                                  ),
-                                  child: Text(
-                                    r.status.toUpperCase(),
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: badgeColor,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            if (r.startDate != null || r.endDate != null)
-                              Text(
-                                'Period: ${r.startDate ?? "-"} → ${r.endDate ?? "-"}'
-                                '${r.rentalDays != null ? " (${r.rentalDays} days)" : ""}',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.neutral100,
-                                ),
-                              ),
-                            if (r.totalPrice != null) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                'Total: Rp ${r.totalPrice!.toStringAsFixed(0)}',
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.secondary300,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
               ],
             ),
           );
@@ -309,7 +236,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
           return const Padding(
             padding: EdgeInsets.only(bottom: 16),
             child: Center(
-              child: CircularProgressIndicator(color: AppColors.orange4),
+              child: CircularProgressIndicator(color: AppColors.secondary400),
             ),
           );
         }
@@ -318,13 +245,13 @@ class _RentalsScreenState extends State<RentalsScreen> {
           final message = error is CartException && error.statusCode == 500
               ? 'Laporan toko sedang tidak tersedia. Riwayat rental tetap dapat digunakan.'
               : error is CartException
-                  ? error.message
-                  : error.toString();
+              ? error.message
+              : error.toString();
           return Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: Text(
               message,
-              style: const TextStyle(color: AppColors.orange1),
+              style: const TextStyle(color: AppColors.secondary100),
             ),
           );
         }
@@ -365,7 +292,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.orange0,
+                          color: AppColors.secondary0,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -374,7 +301,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
                             ? 'Penyewa: ${r.renterName ?? '-'}'
                             : r.storeName,
                         style: const TextStyle(
-                          color: AppColors.gray1,
+                          color: AppColors.neutral300,
                           fontSize: 12,
                         ),
                       ),
@@ -407,18 +334,24 @@ class _RentalsScreenState extends State<RentalsScreen> {
               children: [
                 Text(
                   '${r.days} hari',
-                  style: const TextStyle(color: AppColors.gray1, fontSize: 12),
+                  style: const TextStyle(
+                    color: AppColors.neutral300,
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Text(
                   'Mulai ${_formatDate(r.rentalDate)}',
-                  style: const TextStyle(color: AppColors.gray1, fontSize: 12),
+                  style: const TextStyle(
+                    color: AppColors.neutral300,
+                    fontSize: 12,
+                  ),
                 ),
                 const Spacer(),
                 Text(
                   r.totalDisplay,
                   style: const TextStyle(
-                    color: AppColors.orange0,
+                    color: AppColors.secondary0,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -430,7 +363,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
                 alignment: Alignment.centerRight,
                 child: _actionButton(
                   label: busy ? 'Memproses...' : 'Approve',
-                  color: AppColors.orange4,
+                  color: AppColors.secondary400,
                   onPressed: busy ? null : () => _approveRental(r),
                 ),
               ),
@@ -441,7 +374,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
                 alignment: Alignment.centerRight,
                 child: _actionButton(
                   label: busy ? 'Memproses...' : 'Kembalikan produk',
-                  color: AppColors.orange3,
+                  color: AppColors.secondary300,
                   onPressed: busy ? null : () => _returnRental(r),
                 ),
               ),
@@ -461,7 +394,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
       onPressed: onPressed,
       style: FilledButton.styleFrom(
         backgroundColor: color,
-        foregroundColor: AppColors.orange0,
+        foregroundColor: AppColors.secondary0,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
       child: Text(label),
