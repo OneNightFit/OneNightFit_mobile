@@ -43,7 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.purple8,
+        backgroundColor: AppColors.primary800,
         iconTheme: const IconThemeData(color: Colors.white),
         centerTitle: false,
         title: Image.asset(
@@ -99,7 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [AppColors.purple6, AppColors.purple7, AppColors.purple8],
+          colors: [AppColors.primary600, AppColors.primary700, AppColors.primary800],
         ),
       ),
 
@@ -213,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 textAlign: TextAlign.center,
                 style: GoogleFonts.instrumentSerif(
                   fontSize: 32,
-                  color: AppColors.orange3,
+                  color: AppColors.secondary300,
                 ),
               ),
               const SizedBox(height: 12),
@@ -225,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: GoogleFonts.manrope(
                   fontSize: 15,
                   height: 1.5,
-                  color: AppColors.orange0,
+                  color: AppColors.secondary0,
                 ),
               ),
               const SizedBox(height: 28),
@@ -268,11 +268,11 @@ class _HomeScreenState extends State<HomeScreen> {
               children: const [
                 TextSpan(
                   text: 'Wear More, ',
-                  style: TextStyle(color: AppColors.orange1),
+                  style: TextStyle(color: AppColors.secondary100),
                 ),
                 TextSpan(
                   text: 'Waste Less.',
-                  style: TextStyle(color: AppColors.orange3),
+                  style: TextStyle(color: AppColors.secondary300),
                 ),
               ],
             ),
@@ -287,7 +287,7 @@ class _HomeScreenState extends State<HomeScreen> {
             style: GoogleFonts.manrope(
               fontSize: 15,
               height: 1.5,
-              color: AppColors.orange0,
+              color: AppColors.secondary0,
             ),
           ),
           const SizedBox(height: 24),
@@ -310,7 +310,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Container(
       width: double.infinity,
-      color: AppColors.purple8,
+      color: AppColors.primary800,
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -334,9 +334,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     height: 34,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.orange0),
+                      border: Border.all(color: AppColors.secondary0),
                     ),
-                    child: Icon(icon, size: 16, color: AppColors.orange0),
+                    child: Icon(icon, size: 16, color: AppColors.secondary0),
                   ),
                 ),
             ],
@@ -344,7 +344,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 16),
           Text(
             '© OneNightFit 2026. All rights reserved.',
-            style: GoogleFonts.manrope(fontSize: 12, color: AppColors.orange1),
+            style: GoogleFonts.manrope(fontSize: 12, color: AppColors.secondary100),
           ),
         ],
       ),
@@ -377,18 +377,18 @@ class _QuickItem extends StatelessWidget {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: AppColors.purple8,
+                color: AppColors.primary800,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.purple3),
+                border: Border.all(color: AppColors.primary300),
               ),
-              child: Icon(icon, color: AppColors.orange1),
+              child: Icon(icon, color: AppColors.secondary100),
             ),
             const SizedBox(height: 6),
             Text(
               label,
               style: GoogleFonts.manrope(
                 fontSize: 12,
-                color: AppColors.orange0,
+                color: AppColors.secondary0,
               ),
             ),
           ],
@@ -445,7 +445,7 @@ class _FeatureCard extends StatelessWidget {
                     errorBuilder: (context, error, stack) => const Icon(
                       Icons.checkroom,
                       size: 56,
-                      color: AppColors.orange1,
+                      color: AppColors.secondary100,
                     ),
                   ),
                 ),
@@ -459,7 +459,7 @@ class _FeatureCard extends StatelessWidget {
                         style: GoogleFonts.manrope(
                           fontSize: 11,
                           letterSpacing: 0.5,
-                          color: AppColors.orange0,
+                          color: AppColors.secondary0,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -467,7 +467,7 @@ class _FeatureCard extends StatelessWidget {
                         title,
                         style: GoogleFonts.instrumentSerif(
                           fontSize: 30,
-                          color: AppColors.orange1,
+                          color: AppColors.secondary100,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -476,7 +476,7 @@ class _FeatureCard extends StatelessWidget {
                         style: GoogleFonts.manrope(
                           fontSize: 13,
                           height: 1.5,
-                          color: AppColors.orange0,
+                          color: AppColors.secondary0,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -485,14 +485,14 @@ class _FeatureCard extends StatelessWidget {
                           const Icon(
                             Icons.arrow_circle_right_outlined,
                             size: 20,
-                            color: AppColors.orange0,
+                            color: AppColors.secondary0,
                           ),
                           const SizedBox(width: 8),
                           Text(
                             cta,
                             style: GoogleFonts.manrope(
                               fontWeight: FontWeight.w700,
-                              color: AppColors.orange0,
+                              color: AppColors.secondary0,
                             ),
                           ),
                         ],

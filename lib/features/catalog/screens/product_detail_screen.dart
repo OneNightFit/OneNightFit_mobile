@@ -24,6 +24,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   bool _isSavingProduct = false;
   bool _isDeletingProduct = false;
   bool _isWishlisted = false;
+  bool _isAddingToCart = false;
   bool _isUpdatingWishlist = false;
 
   static const Color _bgColor = Color(0xFF0D000E);
@@ -67,31 +68,31 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   Future<void> _handleAddToCart() async {
-  setState(() => _isAddingToCart = true);
-  try {
-    await _cartService.addItem(_product.id, size: _selectedSize);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: _brandPurple,
-        behavior: SnackBarBehavior.floating,
-        content: Text(
-          '${_product.name} (Size $_selectedSize) added to cart',
-          style: const TextStyle(
-            color: _textPrimary,
-            fontWeight: FontWeight.w500,
+    setState(() => _isAddingToCart = true);
+    try {
+      await _cartService.addItem(_product.id, size: _selectedSize);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: _brandPurple,
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            '${_product.name} (Size $_selectedSize) added to cart',
+            style: const TextStyle(
+              color: _textPrimary,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
-      ),
-    );
-  } on CartException catch (error) {
-    if (mounted) _showMessage(error.message);
-  } catch (_) {
-    if (mounted) _showMessage('Something went wrong. Please try again.');
-  } finally {
-    if (mounted) setState(() => _isAddingToCart = false);
+      );
+    } on CartException catch (error) {
+      if (mounted) _showMessage(error.message);
+    } catch (_) {
+      if (mounted) _showMessage('Something went wrong. Please try again.');
+    } finally {
+      if (mounted) setState(() => _isAddingToCart = false);
+    }
   }
-}
 
   Future<void> _editProduct() async {
     if (_isSavingProduct || _isDeletingProduct) return;

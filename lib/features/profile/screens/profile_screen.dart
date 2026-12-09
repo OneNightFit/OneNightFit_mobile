@@ -297,6 +297,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const Divider(height: 1),
           ListTile(
+            leading: const Icon(Icons.grid_view_outlined),
+            title: const Text('My Post'),
+            subtitle: const Text('Lihat dan kelola postingan inspo kamu'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const MyPostsScreen()),
+              );
+            },
+          ),
+          const Divider(height: 1),
+          ListTile(
             leading: const Icon(Icons.edit_outlined),
             title: const Text('Edit Profile'),
             trailing: const Icon(Icons.chevron_right),
