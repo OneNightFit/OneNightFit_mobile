@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
-import 'package:onenightfit_mobile/features/auth/screens/login_screen.dart';
 import 'package:onenightfit_mobile/features/cart/screens/cart_screen.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/catalog_screen.dart';
 import 'package:onenightfit_mobile/features/inspo/screens/inspo_screen.dart';
 import 'package:onenightfit_mobile/features/profile/screens/profile_screen.dart';
 import 'package:onenightfit_mobile/screens/home_screen.dart';
 
-enum BottomNavDestination { home, profile, login, inspo, catalog, cart }
+enum BottomNavDestination { home, profile, inspo, catalog, cart }
 
 class BottomNavbar extends StatelessWidget {
   const BottomNavbar({super.key, required this.currentDestination});
@@ -21,15 +20,13 @@ class BottomNavbar extends StatelessWidget {
     final Widget page = switch (destination) {
       BottomNavDestination.home => const HomeScreen(),
       BottomNavDestination.profile => const ProfileScreen(),
-      BottomNavDestination.login => const LoginScreen(),
       BottomNavDestination.inspo => const InspoScreen(),
       BottomNavDestination.catalog => const CatalogScreen(),
       BottomNavDestination.cart => const CartScreen(),
     };
 
     final route = MaterialPageRoute<void>(builder: (_) => page);
-    if (destination == BottomNavDestination.profile ||
-        destination == BottomNavDestination.login) {
+    if (destination == BottomNavDestination.profile) {
       Navigator.push(context, route);
     } else {
       Navigator.pushReplacement(context, route);
@@ -41,20 +38,6 @@ class BottomNavbar extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final destinations = <(BottomNavDestination, IconData, IconData, String)>[
       (BottomNavDestination.home, Icons.home_outlined, Icons.home, 'Home'),
-      if (AuthService.isLoggedIn)
-        (
-          BottomNavDestination.profile,
-          Icons.person_outline,
-          Icons.person,
-          'Profile',
-        )
-      else
-        (
-          BottomNavDestination.login,
-          Icons.login,
-          Icons.login,
-          'Login / Sign Up',
-        ),
       (
         BottomNavDestination.inspo,
         Icons.dashboard_outlined,
@@ -73,6 +56,13 @@ class BottomNavbar extends StatelessWidget {
           Icons.shopping_cart_outlined,
           Icons.shopping_cart,
           'Cart',
+        ),
+      if (AuthService.isLoggedIn)
+        (
+          BottomNavDestination.profile,
+          Icons.person_outline,
+          Icons.person,
+          'Profile',
         ),
     ];
 
