@@ -6,7 +6,7 @@ import 'package:onenightfit_mobile/features/catalog/screens/product_form.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/my_wishlist_screen.dart';
 import 'package:onenightfit_mobile/features/catalog/widgets/product_grid.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
-import 'package:onenightfit_mobile/widgets/left_drawer.dart';
+import 'package:onenightfit_mobile/widgets/bottom_navbar.dart';
 
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({super.key});
@@ -182,7 +182,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
           ),
         ],
       ),
-      drawer: const LeftDrawer(),
+      bottomNavigationBar: const BottomNavbar(
+        currentDestination: BottomNavDestination.catalog,
+      ),
       floatingActionButton: AuthService.isSeller
           ? FloatingActionButton.extended(
               onPressed: _addProduct,
