@@ -47,16 +47,16 @@ class TaggedProductTile extends StatelessWidget {
     final placeholder = Container(
       width: 72,
       height: 72,
-      color: AppColors.purple7,
+      color: AppColors.primary700,
       child: const Icon(Icons.checkroom),
     );
 
     return Material(
-      color: AppColors.purple8,
+      color: AppColors.primary800,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.purple3),
+        side: const BorderSide(color: AppColors.primary300),
       ),
       child: InkWell(
         onTap: () => _openDetail(context),
@@ -92,7 +92,7 @@ class TaggedProductTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 12,
-                          color: AppColors.orange1,
+                          color: AppColors.secondary100,
                         ),
                       ),
                     ],
@@ -101,13 +101,13 @@ class TaggedProductTile extends StatelessWidget {
                       product.price,
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
-                        color: AppColors.orange3,
+                        color: AppColors.secondary300,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.purple2),
+              const Icon(Icons.chevron_right, color: AppColors.primary200),
             ],
           ),
         ),

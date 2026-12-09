@@ -87,14 +87,14 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
         content: const Text(
           'Postingan ini juga akan hilang dari Bookmarks. '
           'Tindakan ini tidak bisa dibatalkan.',
-          style: TextStyle(fontSize: 13, color: AppColors.orange1),
+          style: TextStyle(fontSize: 13, color: AppColors.secondary100),
         ),
         actions: [
           OutlinedButton(
             onPressed: () => Navigator.pop(dialogContext, false),
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.white,
-              side: const BorderSide(color: AppColors.purple3),
+              side: const BorderSide(color: AppColors.primary300),
             ),
             child: const Text('Batal'),
           ),
@@ -136,8 +136,8 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
     return ElevatedButton(
       onPressed: _upload,
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.purple0,
-        foregroundColor: AppColors.purple8,
+        backgroundColor: AppColors.primary0,
+        foregroundColor: AppColors.primary800,
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         textStyle: const TextStyle(fontWeight: FontWeight.w700),
@@ -166,7 +166,7 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
           const SizedBox(height: 4),
           Text(
             '$count Postingan',
-            style: const TextStyle(fontSize: 12, color: AppColors.orange1),
+            style: const TextStyle(fontSize: 12, color: AppColors.secondary100),
           ),
         ],
       ),
@@ -185,9 +185,9 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: _panelColor,
-              border: Border.all(color: AppColors.purple3),
+              border: Border.all(color: AppColors.primary300),
             ),
-            child: const Icon(Icons.image_outlined, color: AppColors.purple0),
+            child: const Icon(Icons.image_outlined, color: AppColors.primary0),
           ),
           const SizedBox(height: 10),
           Text(
@@ -199,7 +199,7 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
           const Text(
             'Bagikan outfit pertamamu ke komunitas OneNightFit',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: AppColors.orange1),
+            style: TextStyle(fontSize: 12, color: AppColors.secondary100),
           ),
           const SizedBox(height: 14),
           _uploadButton('Upload Outfit pertama kamu'),
@@ -218,7 +218,7 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
             Text(
               '$error',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.orange1),
+              style: const TextStyle(color: AppColors.secondary100),
             ),
             const SizedBox(height: 16),
             OnfGradientButton(label: 'Retry', onPressed: _refresh),
@@ -240,7 +240,7 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
                 if (snapshot.connectionState == ConnectionState.waiting &&
                     !snapshot.hasData) {
                   return const Center(
-                    child: CircularProgressIndicator(color: AppColors.orange4),
+                    child: CircularProgressIndicator(color: AppColors.secondary400),
                   );
                 }
 
@@ -249,7 +249,7 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
                 final posts = snapshot.data ?? const <InspoPost>[];
 
                 return RefreshIndicator(
-                  color: AppColors.orange4,
+                  color: AppColors.secondary400,
                   onRefresh: _refresh,
                   child: CustomScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),

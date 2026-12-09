@@ -31,15 +31,15 @@ class _RentalsScreenState extends State<RentalsScreen> {
     switch (status.toLowerCase()) {
       case 'active':
       case 'approved':
-        return AppColors.orange4;
+        return AppColors.secondary400;
       case 'returned':
       case 'completed':
-        return AppColors.purple1;
+        return AppColors.primary100;
       case 'cancelled':
       case 'rejected':
         return Colors.redAccent;
       default:
-        return AppColors.orange3;
+        return AppColors.secondary300;
     }
   }
 
@@ -52,7 +52,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.orange4),
+              child: CircularProgressIndicator(color: AppColors.secondary400),
             );
           }
 
@@ -66,7 +66,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
                     Text(
                       snapshot.error.toString(),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.orange1),
+                      style: const TextStyle(color: AppColors.secondary100),
                     ),
                     const SizedBox(height: 16),
                     OnfGradientButton(label: 'Retry', onPressed: _refresh),
@@ -78,7 +78,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
 
           final rentals = snapshot.data ?? [];
           return RefreshIndicator(
-            color: AppColors.orange4,
+            color: AppColors.secondary400,
             onRefresh: _refresh,
             child: ListView(
               padding: const EdgeInsets.all(20),
@@ -104,7 +104,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
                         child: Text(
                           'No rental history yet. Browse our catalog to rent your first outfit!',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: AppColors.gray1),
+                          style: TextStyle(color: AppColors.neutral100),
                         ),
                       ),
                     ),
@@ -127,7 +127,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
                                     style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.orange0,
+                                      color: AppColors.secondary0,
                                     ),
                                   ),
                                 ),
@@ -159,7 +159,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
                                 '${r.rentalDays != null ? " (${r.rentalDays} days)" : ""}',
                                 style: const TextStyle(
                                   fontSize: 13,
-                                  color: AppColors.gray1,
+                                  color: AppColors.neutral100,
                                 ),
                               ),
                             if (r.totalPrice != null) ...[
@@ -169,7 +169,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.orange3,
+                                  color: AppColors.secondary300,
                                 ),
                               ),
                             ],

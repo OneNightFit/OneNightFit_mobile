@@ -48,12 +48,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message), backgroundColor: AppColors.purple6),
+        SnackBar(content: Text(e.message), backgroundColor: AppColors.primary600),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$e'), backgroundColor: AppColors.purple6),
+        SnackBar(content: Text('$e'), backgroundColor: AppColors.primary600),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -99,7 +99,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                               _obscureOld
                                   ? Icons.visibility_off
                                   : Icons.visibility,
-                              color: AppColors.orange1,
+                              color: AppColors.secondary100,
                             ),
                             onPressed: () =>
                                 setState(() => _obscureOld = !_obscureOld),
@@ -120,7 +120,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                               _obscureNew1
                                   ? Icons.visibility_off
                                   : Icons.visibility,
-                              color: AppColors.orange1,
+                              color: AppColors.secondary100,
                             ),
                             onPressed: () =>
                                 setState(() => _obscureNew1 = !_obscureNew1),
@@ -147,7 +147,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                               _obscureNew2
                                   ? Icons.visibility_off
                                   : Icons.visibility,
-                              color: AppColors.orange1,
+                              color: AppColors.secondary100,
                             ),
                             onPressed: () =>
                                 setState(() => _obscureNew2 = !_obscureNew2),

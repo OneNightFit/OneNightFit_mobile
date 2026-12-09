@@ -49,7 +49,7 @@ Future<void> showCommentSheet(BuildContext context, List<Comment> comments) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.purple9,
+    backgroundColor: AppColors.primary900,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -123,7 +123,7 @@ class _CommentSheetState extends State<_CommentSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.gray4,
+                color: AppColors.neutral400,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -178,7 +178,7 @@ class _CommentSheetState extends State<_CommentSheet> {
             if (_replyTo != null)
               Container(
                 width: double.infinity,
-                color: AppColors.purple8,
+                color: AppColors.primary800,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 6,
@@ -210,12 +210,12 @@ class _CommentSheetState extends State<_CommentSheet> {
                         focusNode: _focus,
                         textInputAction: TextInputAction.send,
                         onSubmitted: (_) => _send(),
-                        style: const TextStyle(color: AppColors.purple8),
+                        style: const TextStyle(color: AppColors.primary800),
                         decoration: InputDecoration(
                           hintText: 'Share your thoughts',
-                          hintStyle: const TextStyle(color: AppColors.gray4),
+                          hintStyle: const TextStyle(color: AppColors.neutral400),
                           filled: true,
-                          fillColor: AppColors.orange0,
+                          fillColor: AppColors.secondary0,
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16,
@@ -242,7 +242,7 @@ class _CommentSheetState extends State<_CommentSheet> {
                       onPressed: _send,
                       icon: const Icon(Icons.send, size: 20),
                       style: IconButton.styleFrom(
-                        backgroundColor: AppColors.orange4,
+                        backgroundColor: AppColors.secondary400,
                         foregroundColor: Colors.white,
                       ),
                     ),
@@ -277,7 +277,7 @@ class _CommentTile extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: isReply ? 14 : 18,
-          backgroundColor: AppColors.purple6,
+          backgroundColor: AppColors.primary600,
           child: Text(
             comment.author.isEmpty ? '?' : comment.author[0].toUpperCase(),
             style: TextStyle(
@@ -306,7 +306,7 @@ class _CommentTile extends StatelessWidget {
                     comment.time,
                     style: const TextStyle(
                       fontSize: 11,
-                      color: AppColors.gray4,
+                      color: AppColors.neutral400,
                     ),
                   ),
                 ],
@@ -325,7 +325,7 @@ class _CommentTile extends StatelessWidget {
                       'Disukai ${comment.likes} orang',
                       style: const TextStyle(
                         fontSize: 11,
-                        color: AppColors.gray4,
+                        color: AppColors.neutral400,
                       ),
                     ),
                 ],
@@ -360,7 +360,7 @@ class _Action extends StatelessWidget {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: active ? AppColors.purple0 : AppColors.orange1,
+            color: active ? AppColors.primary0 : AppColors.secondary100,
           ),
         ),
       ),

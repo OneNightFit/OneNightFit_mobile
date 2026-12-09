@@ -94,11 +94,11 @@ class _ProductPickerDialogState extends State<_ProductPickerDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: AppColors.purple8,
+      backgroundColor: AppColors.primary800,
       insetPadding: const EdgeInsets.all(16),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.purple3),
+        side: const BorderSide(color: AppColors.primary300),
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -133,16 +133,16 @@ class _ProductPickerDialogState extends State<_ProductPickerDialog> {
               child: TextField(
                 controller: _searchCtrl,
                 onChanged: (v) => setState(() => _query = v),
-                style: const TextStyle(color: AppColors.purple8),
+                style: const TextStyle(color: AppColors.primary800),
                 decoration: InputDecoration(
                   hintText: 'Cari produk...',
-                  hintStyle: const TextStyle(color: AppColors.gray4),
+                  hintStyle: const TextStyle(color: AppColors.neutral100),
                   prefixIcon: const Icon(
                     Icons.search,
-                    color: AppColors.purple8,
+                    color: AppColors.primary800,
                   ),
                   filled: true,
-                  fillColor: AppColors.orange0,
+                  fillColor: AppColors.secondary0,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   border: OutlineInputBorder(
@@ -160,9 +160,9 @@ class _ProductPickerDialogState extends State<_ProductPickerDialog> {
                 ),
               ),
             ),
-            const Divider(height: 1, color: AppColors.purple3),
+            const Divider(height: 1, color: AppColors.primary300),
             Flexible(child: _buildBody()),
-            const Divider(height: 1, color: AppColors.purple3),
+            const Divider(height: 1, color: AppColors.primary300),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
@@ -177,8 +177,8 @@ class _ProductPickerDialogState extends State<_ProductPickerDialog> {
                   OutlinedButton(
                     onPressed: () => Navigator.pop(context),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.orange0,
-                      side: const BorderSide(color: AppColors.orange0),
+                      foregroundColor: AppColors.secondary0,
+                      side: const BorderSide(color: AppColors.secondary0),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 12,
@@ -248,7 +248,7 @@ class _ProductPickerDialogState extends State<_ProductPickerDialog> {
                 children: [
                   Checkbox(
                     value: checked,
-                    activeColor: AppColors.orange4,
+                    activeColor: AppColors.secondary400,
                     onChanged: disabled ? null : (_) => _toggle(p),
                   ),
                   _Thumb(url: p.imageUrl),
@@ -291,7 +291,7 @@ class _Thumb extends StatelessWidget {
     final placeholder = Container(
       width: 44,
       height: 56,
-      color: AppColors.purple7,
+      color: AppColors.primary700,
       child: const Icon(Icons.checkroom, size: 20),
     );
     if (url.isEmpty) return placeholder;

@@ -39,13 +39,13 @@ class BookmarkCard extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: const BoxDecoration(
-                          color: AppColors.purple8,
+                          color: AppColors.primary800,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.bookmark,
                           size: 18,
-                          color: AppColors.purple0,
+                          color: AppColors.primary0,
                         ),
                       ),
                     ),
@@ -55,7 +55,7 @@ class BookmarkCard extends StatelessWidget {
             ),
             Container(
               width: double.infinity,
-              color: AppColors.purple8,
+              color: AppColors.primary800,
               padding: const EdgeInsets.all(8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,7 +87,7 @@ class BookmarkCard extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.purple6,
+                                color: AppColors.primary600,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
