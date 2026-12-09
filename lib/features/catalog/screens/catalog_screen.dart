@@ -171,17 +171,17 @@ class _CatalogScreenState extends State<CatalogScreen> {
       backgroundColor: _bgColor,
       appBar: AppBar(
         centerTitle: true,
-        backgroundColor: AppColors.primary700,
+        backgroundColor: AppColors.primary800,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: _textPrimary),
         title: const Text(
-          'OneNightFit',
+          'Catalog',
           style: TextStyle(
             color: _textPrimary,
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            fontFamily: 'Manrope',
+            fontSize: 22,
+            fontWeight: FontWeight.w500,
+            fontFamily: 'InstrumentSerif',
             letterSpacing: 0.2,
           ),
         ),
@@ -230,10 +230,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Catalog',
+                    'Browse the latest outfits',
                     style: TextStyle(
-                      color: _textPrimary,
+                      color: AppColors.secondary50,
                       fontFamily: 'InstrumentSerif',
+                      fontStyle: FontStyle.italic,
                       fontSize: 36,
                       height: 1.1,
                       fontWeight: FontWeight.w500,
