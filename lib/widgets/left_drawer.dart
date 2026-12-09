@@ -111,6 +111,7 @@ class LeftDrawer extends StatelessWidget {
               );
             },
           ),
+        if (AuthService.isLoggedIn && AuthService.isBuyer)
           ListTile(
             leading: const Icon(Icons.shopping_cart_outlined),
             title: const Text('Cart', style: TextStyle(fontFamily: 'Manrope')),

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/cart/models/cart_model.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 import 'package:onenightfit_mobile/features/cart/widgets/cart_widgets.dart';
 import 'package:onenightfit_mobile/widgets/left_drawer.dart';
 import 'package:onenightfit_mobile/features/cart/screens/checkout_screen.dart';
+import 'package:onenightfit_mobile/core/services/auth_service.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -116,21 +118,57 @@ class _CartScreenState extends State<CartScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!AuthService.isLoggedIn || !AuthService.isBuyer) {
+      return Scaffold(
+        backgroundColor: CartColors.background,
+        appBar: AppBar(
+          backgroundColor: CartColors.header,
+          iconTheme: const IconThemeData(color: Colors.white),
+          title: const Text('Your Cart', style: TextStyle(color: Colors.white)),
+        ),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Silakan login sebagai buyer untuk mengakses keranjang.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ),
+      );
+    }
+
     final cart = _cart;
     return Scaffold(
       backgroundColor: CartColors.background,
       appBar: AppBar(
         backgroundColor: CartColors.header,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
-          'Your Cart',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        title: ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (bounds) => const LinearGradient(
+            colors: [AppColors.purple1, Colors.white],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ).createShader(bounds),
+          child: const Text(
+            'Your Cart',
+            style: TextStyle(
+              color: Colors.white,
+              fontFamily: 'InstrumentSerif',
+              fontSize: 26,
+              fontWeight: FontWeight.w400,
+              letterSpacing: 1.2,
+            ),
+          ),
         ),
       ),
       drawer: const LeftDrawer(),
       body: _buildBody(cart),
-      bottomNavigationBar:
-          cart == null || cart.isEmpty ? null : _buildSummaryBar(cart),
+      bottomNavigationBar: cart == null || cart.isEmpty
+          ? null
+          : _buildSummaryBar(cart),
     );
   }
 
@@ -143,19 +181,25 @@ class _CartScreenState extends State<CartScreen> {
     if (_error != null && cart == null) {
       return _ErrorState(message: _error!, onRetry: _load);
     }
+
+    final recommendations =
+        cart?.recommendations ?? const <CartRecommendation>[];
+
     if (cart == null || cart.isEmpty) {
       return RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          children: const [
-            SizedBox(height: 160),
-            Center(
+          padding: const EdgeInsets.only(bottom: 16),
+          children: [
+            const SizedBox(height: 120),
+            const Center(
               child: Text(
                 'Belum ada barang yang dimasukkan ke keranjang',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: CartColors.muted),
               ),
             ),
+            CartRecommendationSection(items: recommendations),
           ],
         ),
       );
@@ -167,6 +211,7 @@ class _CartScreenState extends State<CartScreen> {
         padding: const EdgeInsets.only(bottom: 16),
         children: [
           for (final store in cart.stores) ..._storeWidgets(store),
+          CartRecommendationSection(items: recommendations),
         ],
       ),
     );
