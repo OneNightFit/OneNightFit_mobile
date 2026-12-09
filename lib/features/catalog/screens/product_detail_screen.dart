@@ -63,18 +63,32 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
   }
 
-  void _handleAddToCart() {
-    if (!AuthService.isLoggedIn) {
-      _showMessage('Silakan login untuk menambahkan produk ke keranjang.');
-      return;
-    }
-
-    if (!AuthService.isBuyer) return;
-
-    _showMessage(
-      '${_product.name} (Size $_selectedSize) dipilih untuk ditambahkan ke keranjang.',
+  Future<void> _handleAddToCart() async {
+  setState(() => _isAddingToCart = true);
+  try {
+    await _cartService.addItem(_product.id, size: _selectedSize);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: _brandPurple,
+        behavior: SnackBarBehavior.floating,
+        content: Text(
+          '${_product.name} (Size $_selectedSize) added to cart',
+          style: const TextStyle(
+            color: _textPrimary,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
     );
+  } on CartException catch (error) {
+    if (mounted) _showMessage(error.message);
+  } catch (_) {
+    if (mounted) _showMessage('Something went wrong. Please try again.');
+  } finally {
+    if (mounted) setState(() => _isAddingToCart = false);
   }
+}
 
   Future<void> _editProduct() async {
     if (_isSavingProduct || _isDeletingProduct) return;
