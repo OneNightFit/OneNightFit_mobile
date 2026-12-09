@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 import 'package:onenightfit_mobile/features/inspo/models/inspo_model.dart';
+import 'package:onenightfit_mobile/widgets/app_network_image.dart';
 
 class BookmarkCard extends StatelessWidget {
   final InspoPost post;
@@ -29,17 +30,7 @@ class BookmarkCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.network(
-                    post.imageUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stack) => const Center(
-                      child: Icon(Icons.broken_image_outlined, size: 40),
-                    ),
-                    loadingBuilder: (context, child, progress) {
-                      if (progress == null) return child;
-                      return const Center(child: CircularProgressIndicator());
-                    },
-                  ),
+                  AppNetworkImage(post.imageUrl, fit: BoxFit.cover),
                   Positioned(
                     top: 8,
                     right: 8,
@@ -48,13 +39,13 @@ class BookmarkCard extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: const BoxDecoration(
-                          color: AppColors.purple8,
+                          color: AppColors.primary800,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.bookmark,
                           size: 18,
-                          color: AppColors.purple0,
+                          color: AppColors.primary0,
                         ),
                       ),
                     ),
@@ -64,7 +55,7 @@ class BookmarkCard extends StatelessWidget {
             ),
             Container(
               width: double.infinity,
-              color: AppColors.purple8,
+              color: AppColors.primary800,
               padding: const EdgeInsets.all(8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,7 +87,7 @@ class BookmarkCard extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.purple6,
+                                color: AppColors.primary600,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(

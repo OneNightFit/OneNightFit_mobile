@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:onenightfit_mobile/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/core/theme/app_theme.dart';
 
 class ProductFormPage extends StatefulWidget {
-  const ProductFormPage({super.key});
+  const ProductFormPage({super.key, this.initialProduct});
+
+  final Product? initialProduct;
 
   @override
   State<ProductFormPage> createState() => _ProductFormPageState();
@@ -19,6 +22,20 @@ class _ProductFormPageState extends State<ProductFormPage> {
   String _size = 'S';
 
   @override
+  void initState() {
+    super.initState();
+    final product = widget.initialProduct;
+    if (product == null) return;
+
+    _nameController.text = product.name;
+    _descriptionController.text = product.description;
+    _priceController.text = product.price.toStringAsFixed(0);
+    _imageController.text = product.imageUrl;
+    _category = product.categoryCode;
+    if (productSizes.contains(product.size)) _size = product.size;
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _priceController.dispose();
@@ -30,50 +47,57 @@ class _ProductFormPageState extends State<ProductFormPage> {
   void _saveProduct() {
     if (!_formKey.currentState!.validate()) return;
 
+    final initialProduct = widget.initialProduct;
     final product = Product(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id:
+          initialProduct?.id ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
-      // TODO: Populate from the authenticated seller's username.
-      seller: '',
+      seller: initialProduct?.seller ?? '',
       description: _descriptionController.text.trim(),
       category: categoryLabel(_category),
       categoryCode: _category,
       size: _size,
       price: double.parse(_priceController.text.trim()),
-      rating: 5.0,
+      rating: initialProduct?.rating ?? 5.0,
       imageUrl: _imageController.text.trim(),
+      reviewCount: initialProduct?.reviewCount ?? 0,
+      isWishlisted: initialProduct?.isWishlisted ?? false,
+      isOwner: initialProduct?.isOwner ?? false,
     );
     Navigator.of(context).pop(product);
   }
 
   InputDecoration _decoration(String label) => InputDecoration(
     labelText: label,
-    labelStyle: const TextStyle(color: Color(0xFF827487)),
+    labelStyle: const TextStyle(color: AppColors.primary100),
     filled: true,
-    fillColor: Colors.white,
+    fillColor: AppColors.primary850,
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: Color(0xFFE7DEE9)),
+      borderSide: const BorderSide(color: AppColors.primary700),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: Color(0xFFE7DEE9)),
+      borderSide: const BorderSide(color: AppColors.primary700),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: Color(0xFF744C7D), width: 1.5),
+      borderSide: const BorderSide(color: AppColors.primary300, width: 1.5),
     ),
   );
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF7FA),
+      backgroundColor: AppColors.primary900,
       appBar: AppBar(
-        title: const Text('Add Product'),
-        backgroundColor: const Color(0xFFFAF7FA),
-        foregroundColor: const Color(0xFF321B38),
+        title: Text(
+          widget.initialProduct == null ? 'Add Product' : 'Edit Product',
+        ),
+        backgroundColor: AppColors.primary800,
+        foregroundColor: AppColors.primary0,
         surfaceTintColor: Colors.transparent,
       ),
       body: SafeArea(
@@ -82,19 +106,23 @@ class _ProductFormPageState extends State<ProductFormPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
             children: [
-              const Text(
-                'Add a new piece',
+              Text(
+                widget.initialProduct == null
+                    ? 'Add a new piece'
+                    : 'Edit this piece',
                 style: TextStyle(
-                  color: Color(0xFF29162F),
-                  fontFamily: 'Georgia',
+                  color: AppColors.primary0,
+                  fontFamily: 'InstrumentSerif',
                   fontSize: 28,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 7),
-              const Text(
-                'Add the details to list it in your catalog.',
-                style: TextStyle(color: Color(0xFF807484), fontSize: 14),
+              Text(
+                widget.initialProduct == null
+                    ? 'Add the details to list it in your catalog.'
+                    : 'Update the details for this product.',
+                style: TextStyle(color: AppColors.primary100, fontSize: 14),
               ),
               // === Form Fields ===
               // --- Name
@@ -102,6 +130,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
               TextFormField(
                 controller: _nameController,
                 textCapitalization: TextCapitalization.words,
+                style: const TextStyle(color: AppColors.primary0),
                 decoration: _decoration('Product name'),
                 validator: (value) => value == null || value.trim().isEmpty
                     ? 'Enter a product name'
@@ -112,6 +141,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
               TextFormField(
                 controller: _descriptionController,
                 textCapitalization: TextCapitalization.sentences,
+                style: const TextStyle(color: AppColors.primary0),
                 decoration: _decoration('Product description'),
                 maxLines: 3,
                 validator: (value) => value == null || value.trim().isEmpty
@@ -124,13 +154,18 @@ class _ProductFormPageState extends State<ProductFormPage> {
               const SizedBox(height: 15),
               DropdownButtonFormField<String>(
                 initialValue: _category,
+                dropdownColor: AppColors.primary850,
+                style: const TextStyle(color: AppColors.primary0),
                 decoration: _decoration('Category'),
                 items: productCategories
                     .where((category) => category != 'All')
                     .map(
                       (category) => DropdownMenuItem(
                         value: category,
-                        child: Text(categoryLabel(category)),
+                        child: Text(
+                          categoryLabel(category),
+                          style: const TextStyle(color: AppColors.primary0),
+                        ),
                       ),
                     )
                     .toList(),
@@ -142,11 +177,18 @@ class _ProductFormPageState extends State<ProductFormPage> {
               const SizedBox(height: 15),
               DropdownButtonFormField<String>(
                 initialValue: _size,
+                dropdownColor: AppColors.primary850,
+                style: const TextStyle(color: AppColors.primary0),
                 decoration: _decoration('Size'),
                 items: productSizes
                     .map(
-                      (size) =>
-                          DropdownMenuItem(value: size, child: Text(size)),
+                      (size) => DropdownMenuItem(
+                        value: size,
+                        child: Text(
+                          size,
+                          style: const TextStyle(color: AppColors.primary0),
+                        ),
+                      ),
                     )
                     .toList(),
                 onChanged: (value) {
@@ -159,6 +201,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                 controller: _priceController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                style: const TextStyle(color: AppColors.primary0),
                 decoration: _decoration('Price (IDR)'),
                 validator: (value) {
                   final price = int.tryParse(value ?? '');
@@ -171,6 +214,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
               TextFormField(
                 controller: _imageController,
                 keyboardType: TextInputType.url,
+                style: const TextStyle(color: AppColors.primary0),
                 decoration: _decoration('Product photo URL (optional)'),
               ),
               // === End of Form Fields ===
@@ -182,16 +226,22 @@ class _ProductFormPageState extends State<ProductFormPage> {
                 child: FilledButton.icon(
                   onPressed: _saveProduct,
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF4A2852),
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.primary700,
+                    foregroundColor: AppColors.primary0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),
                     ),
                   ),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text(
-                    'Save Product',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                  icon: Icon(
+                    widget.initialProduct == null
+                        ? Icons.add_rounded
+                        : Icons.save_outlined,
+                  ),
+                  label: Text(
+                    widget.initialProduct == null
+                        ? 'Save Product'
+                        : 'Save changes',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
               ),

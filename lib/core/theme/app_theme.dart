@@ -2,36 +2,66 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
-  static const purple0 = Color(0xFFF9B9FF);
-  static const purple1 = Color(0xFFE294E9);
-  static const purple2 = Color(0xFFCA6FD2);
-  static const purple3 = Color(0xFFB34BBC);
-  static const purple4 = Color(0xFF9B26A5);
-  static const purple5 = Color(0xFFA10EAF);
-  static const purple6 = Color(0xFF6A0172);
-  static const purple7 = Color(0xFF4F0156);
-  static const purple8 = Color(0xFF350039);
-  static const purple9 = Color(0xFF1A001D);
+  // Primary
+  static const Color primary0 = Color(0xFFFCECFE);
+  static const Color primary50 = Color(0xFFF3D6F6);
+  static const Color primary100 = Color(0xFFEAC0EE);
+  static const Color primary150 = Color(0xFFE1A9E6);
+  static const Color primary200 = Color(0xFFD893DE);
+  static const Color primary300 = Color(0xFFC567CF);
+  static const Color primary400 = Color(0xFFB33ABF);
+  static const Color primary500 = Color(0xFFA10EAF);
+  static const Color primary600 = Color(0xFF810B8C);
+  static const Color primary700 = Color(0xFF610869);
+  static const Color primary800 = Color(0xFF400646);
+  static const Color primary850 = Color(0xFF300435);
+  static const Color primary900 = Color(0xFF200323);
+  static const Color primary950 = Color(0xFF100112);
+  static const Color primary1000 = Color(0xFF000000);
 
-  // Oren
-  static const orange0 = Color(0xFFFFF7F2);
-  static const orange1 = Color(0xFFFFDFCC);
-  static const orange3 = Color(0xFFFE9E66);
-  static const orange4 = Color(0xFFFE7E33);
-  static const orange5 = Color(0xFFFE5E00);
-  static const orange9 = Color(0xFF331300);
-  static const orange95 = Color(0xFF190900);
+  // Secondary
+  static const Color secondary0 = Color(0xFFFFF7F2);
+  static const Color secondary50 = Color(0xFFFFEFE5);
+  static const Color secondary100 = Color(0xFFFFDFCC);
+  static const Color secondary150 = Color(0xFFFFCFB2);
+  static const Color secondary200 = Color(0xFFFFBF99);
+  static const Color secondary300 = Color(0xFFFE9E66);
+  static const Color secondary400 = Color(0xFFFE7E33);
+  static const Color secondary500 = Color(0xFFFE5E00);
+  static const Color secondary600 = Color(0xFFCB4B00);
+  static const Color secondary700 = Color(0xFF983800);
+  static const Color secondary800 = Color(0xFF662600);
+  static const Color secondary850 = Color(0xFF4C1C00);
+  static const Color secondary900 = Color(0xFF331300);
+  static const Color secondary950 = Color(0xFF190900);
+  static const Color secondary1000 = Color(0xFF000000);
 
-  // Gray
-  static const gray0 = Color(0xFFFFFFFF);
-  static const gray1 = Color(0xFFE6E6E6);
-  static const gray4 = Color(0xFF999999);
-  static const gray8 = Color(0xFF333333);
-  static const gray9 = Color(0xFF1A1A1A);
+  // Neutral
+  static const Color neutral0 = Color(0xFFFFFFFF);
+  static const Color neutral50 = Color(0xFFF2F2F2);
+  static const Color neutral100 = Color(0xFFE6E6E6);
+  static const Color neutral150 = Color(0xFFD9D9D9);
+  static const Color neutral200 = Color(0xFFCCCCCC);
+  static const Color neutral300 = Color(0xFFB3B3B3);
+  static const Color neutral400 = Color(0xFF999999);
+  static const Color neutral500 = Color(0xFF808080);
+  static const Color neutral600 = Color(0xFF676767);
+  static const Color neutral700 = Color(0xFF4D4D4D);
+  static const Color neutral800 = Color(0xFF343434);
+  static const Color neutral850 = Color(0xFF272727);
+  static const Color neutral900 = Color(0xFF1A1A1A);
+  static const Color neutral950 = Color(0xFF0D0D0D);
+  static const Color neutral1000 = Color(0xFF010101);
+
+  // Semantic
+  static const Color danger = Color(0xFFB73A3A);
+  static const Color buttonSecondaryDarker = Color(0xFFDBA282);
+  // Overlay 20% hitam di atas #B73A3A
+  static const Color buttonDangerDark = Color(0xFF922E2E);
 
   // Gradien tombol
   static const buttonGradient = LinearGradient(
-    colors: [purple2, orange4],
+    colors: [primary200, secondary400],
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
   );
@@ -41,15 +71,15 @@ class AppTheme {
   static ThemeData get dark {
     final scheme =
         ColorScheme.fromSeed(
-          seedColor: AppColors.purple8,
+          seedColor: AppColors.primary800,
           brightness: Brightness.dark,
         ).copyWith(
-          primary: AppColors.purple8,
+          primary: AppColors.primary800,
           onPrimary: Colors.white,
-          secondary: AppColors.purple5,
+          secondary: AppColors.primary500,
           onSecondary: Colors.white,
-          surface: AppColors.orange95,
-          onSurface: AppColors.orange0,
+          surface: AppColors.secondary950,
+          onSurface: AppColors.secondary0,
         );
 
     final manrope = GoogleFonts.manrope().fontFamily;
@@ -60,7 +90,7 @@ class AppTheme {
       brightness: Brightness.dark,
       colorScheme: scheme,
       fontFamily: manrope,
-      scaffoldBackgroundColor: AppColors.orange95,
+      scaffoldBackgroundColor: AppColors.secondary950,
       textTheme: TextTheme(
         displayLarge: TextStyle(fontFamily: serif, fontSize: 56),
         displayMedium: TextStyle(fontFamily: serif, fontSize: 48),
@@ -70,7 +100,7 @@ class AppTheme {
         headlineSmall: TextStyle(fontFamily: serif, fontSize: 24),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.purple8,
+        backgroundColor: AppColors.primary800,
         foregroundColor: Colors.white,
         titleTextStyle: TextStyle(
           fontFamily: manrope,
@@ -79,46 +109,51 @@ class AppTheme {
           color: Colors.white,
         ),
       ),
-      drawerTheme: const DrawerThemeData(backgroundColor: AppColors.purple9),
+      drawerTheme: const DrawerThemeData(backgroundColor: AppColors.primary900),
+
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: AppColors.secondary300,
+        selectionColor: AppColors.primary300.withValues(alpha: 0.35),
+        selectionHandleColor: AppColors.secondary300,
+      ),
+      
       inputDecorationTheme: InputDecorationTheme(
-        labelStyle: const TextStyle(color: AppColors.orange1),
-        floatingLabelStyle: const TextStyle(color: AppColors.orange3),
-        hintStyle: const TextStyle(color: AppColors.gray4),
-        helperStyle: const TextStyle(color: AppColors.gray1),
-        counterStyle: const TextStyle(color: AppColors.gray1),
+        labelStyle: const TextStyle(color: AppColors.secondary100),
+        floatingLabelStyle: const TextStyle(color: AppColors.secondary300),
+        hintStyle: const TextStyle(color: AppColors.neutral400),
+        helperStyle: const TextStyle(color: AppColors.neutral100),
+        counterStyle: const TextStyle(color: AppColors.neutral100),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.purple2),
+          borderSide: const BorderSide(color: AppColors.primary200),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.purple3),
+          borderSide: const BorderSide(color: AppColors.primary300),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.orange3, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.secondary300, width: 1.5),
         ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: Colors.transparent,
-        selectedColor: AppColors.orange0,
-        side: const BorderSide(color: AppColors.purple2),
-        labelStyle: const TextStyle(color: AppColors.orange0),
-        secondaryLabelStyle: const TextStyle(color: AppColors.purple8),
-        checkmarkColor: AppColors.purple8,
+        selectedColor: AppColors.secondary0,
+        side: const BorderSide(color: AppColors.primary200),
+        labelStyle: const TextStyle(color: AppColors.secondary0),
+        secondaryLabelStyle: const TextStyle(color: AppColors.primary800),
+        checkmarkColor: AppColors.primary800,
         shape: const StadiumBorder(),
       ),
       cardTheme: CardThemeData(
-        color: AppColors.purple9,
+        color: AppColors.primary900,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
 
-        textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: AppColors.orange3),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: AppColors.secondary300),
       ),
     );
-
-    
   }
 }
