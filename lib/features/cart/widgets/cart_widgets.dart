@@ -76,7 +76,9 @@ class CartStoreHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final value = store.allSelected ? true : (store.someSelected ? null : false);
+    final value = store.allSelected
+        ? true
+        : (store.someSelected ? null : false);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,7 +87,7 @@ class CartStoreHeader extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: enabled ? _toggle : null,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 2),
             child: Row(
               children: [
                 // IgnorePointer agar tap pada checkbox diteruskan ke GestureDetector di atas.
@@ -93,6 +95,8 @@ class CartStoreHeader extends StatelessWidget {
                   child: Checkbox(
                     value: value,
                     tristate: true,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    visualDensity: VisualDensity.compact,
                     side: const BorderSide(color: Colors.white70, width: 1.5),
                     activeColor: CartColors.accentEnd,
                     checkColor: Colors.white,
@@ -167,7 +171,7 @@ class CartItemTile extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -185,17 +189,18 @@ class CartItemTile extends StatelessWidget {
                 ),
                 SizedBox(
                   width: 100,
-                  height: 130,
+                  height: 112,
                   child: Image.network(
                     item.image,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => const ColoredBox(
-                      color: Color(0xFF3A1450),
-                      child: Icon(
-                        Icons.image_not_supported_outlined,
-                        color: Colors.white54,
-                      ),
-                    ),
+                    errorBuilder: (context, error, stackTrace) =>
+                        const ColoredBox(
+                          color: Color(0xFF3A1450),
+                          child: Icon(
+                            Icons.image_not_supported_outlined,
+                            color: Colors.white54,
+                          ),
+                        ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -260,7 +265,10 @@ class CartItemTile extends StatelessWidget {
                           const Spacer(),
                           const Text(
                             'Add Day',
-                            style: TextStyle(color: CartColors.muted, fontSize: 12),
+                            style: TextStyle(
+                              color: CartColors.muted,
+                              fontSize: 12,
+                            ),
                           ),
                           const SizedBox(width: 8),
                           _DayStepper(

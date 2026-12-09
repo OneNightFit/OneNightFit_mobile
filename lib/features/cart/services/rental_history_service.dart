@@ -88,6 +88,7 @@ class RentalHistoryService {
     if (response.statusCode < 200 || response.statusCode >= 300 || body['ok'] != true) {
       throw CartException(
         body['error']?.toString() ?? '$fallback (kode ${response.statusCode}).',
+        statusCode: response.statusCode,
       );
     }
   }

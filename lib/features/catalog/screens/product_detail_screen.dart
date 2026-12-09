@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/product_form.dart';
 import 'package:onenightfit_mobile/features/catalog/services/catalog_services.dart';
+import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
 import 'package:onenightfit_mobile/core/services/auth_service.dart';
 
 class ProductDetailScreen extends StatefulWidget {
@@ -16,12 +17,14 @@ class ProductDetailScreen extends StatefulWidget {
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final List<String> _sizes = ['S', 'M', 'L', 'XL'];
   final CatalogService _catalogService = CatalogService();
+  final CartService _cartService = CartService();
   late Product _product;
   String _selectedSize = 'M';
   bool _isSavingProduct = false;
   bool _isDeletingProduct = false;
   bool _isWishlisted = false;
   bool _isUpdatingWishlist = false;
+  bool _isAddingToCart = false;
 
   static const Color _bgColor = Color(0xFF0D000E);
   static const Color _brandPurple = Color(0xFF4F0156);
@@ -64,31 +67,32 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   Future<void> _handleAddToCart() async {
-  setState(() => _isAddingToCart = true);
-  try {
-    await _cartService.addItem(_product.id, size: _selectedSize);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: _brandPurple,
-        behavior: SnackBarBehavior.floating,
-        content: Text(
-          '${_product.name} (Size $_selectedSize) added to cart',
-          style: const TextStyle(
-            color: _textPrimary,
-            fontWeight: FontWeight.w500,
+    if (_isAddingToCart) return;
+    setState(() => _isAddingToCart = true);
+    try {
+      await _cartService.addItem(_product.id, size: _selectedSize);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: _brandPurple,
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            '${_product.name} (Size $_selectedSize) added to cart',
+            style: const TextStyle(
+              color: _textPrimary,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
-      ),
-    );
-  } on CartException catch (error) {
-    if (mounted) _showMessage(error.message);
-  } catch (_) {
-    if (mounted) _showMessage('Something went wrong. Please try again.');
-  } finally {
-    if (mounted) setState(() => _isAddingToCart = false);
+      );
+    } on CartException catch (error) {
+      if (mounted) _showMessage(error.message);
+    } catch (_) {
+      if (mounted) _showMessage('Something went wrong. Please try again.');
+    } finally {
+      if (mounted) setState(() => _isAddingToCart = false);
+    }
   }
-}
 
   Future<void> _editProduct() async {
     if (_isSavingProduct || _isDeletingProduct) return;
@@ -196,7 +200,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-
 
                   Text(
                     _product.name,
