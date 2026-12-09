@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onenightfit_mobile/features/catalog/models/product_model.dart';
+import 'package:onenightfit_mobile/features/catalog/screens/catalog_screen.dart';
 import 'package:onenightfit_mobile/features/catalog/screens/product_form.dart';
 import 'package:onenightfit_mobile/features/catalog/services/catalog_services.dart';
 import 'package:onenightfit_mobile/features/cart/services/cart_service.dart';
@@ -28,9 +29,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   bool _isUpdatingWishlist = false;
 
   static const Color _bgColor = AppColors.primary900;
-  static const Color _brandPurple = AppColors.primary500;
   static const Color _unselectedSizeBg = AppColors.primary700;
-  static const Color _textPrimary = AppColors.neutral0;
 
   @override
   void initState() {
@@ -73,18 +72,31 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     try {
       await _cartService.addItem(_product.id, size: _selectedSize);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: _brandPurple,
-          behavior: SnackBarBehavior.floating,
-          content: Text(
-            '${_product.name} (Size $_selectedSize) added to cart',
-            style: const TextStyle(
-              color: _textPrimary,
-              fontWeight: FontWeight.w500,
-            ),
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          backgroundColor: AppColors.primary800,
+          title: const Text(
+            'Added to cart',
+            style: TextStyle(color: Colors.white),
           ),
+          content: Text(
+            '${_product.name} (Size $_selectedSize) has been added to your cart.',
+            style: const TextStyle(color: Colors.white70),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('OK'),
+            ),
+          ],
         ),
+      );
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const CatalogScreen()),
+        (route) => false,
       );
     } on CartException catch (error) {
       if (mounted) _showMessage(error.message);

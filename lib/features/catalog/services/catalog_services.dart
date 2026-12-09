@@ -56,6 +56,15 @@ class CatalogService {
         .toList(growable: false);
   }
 
+  Future<Product> fetchProduct(String productId) async {
+    final endpoint = _productsEndpoint.resolve(
+      '${Uri.encodeComponent(productId)}/',
+    );
+    final response = await _client.get(endpoint, headers: _requestHeaders());
+    _ensureSuccess(response);
+    return _decodeProduct(response);
+  }
+
   /// Toggles a product in the signed-in user's wishlist.
   Future<bool> toggleWishlist(
     String productId, {

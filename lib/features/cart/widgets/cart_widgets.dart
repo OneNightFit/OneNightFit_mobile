@@ -393,9 +393,14 @@ class _StepButton extends StatelessWidget {
 }
 
 class CartRecommendationSection extends StatelessWidget {
-  const CartRecommendationSection({super.key, required this.items});
+  const CartRecommendationSection({
+    super.key,
+    required this.items,
+    required this.onProductTap,
+  });
 
   final List<CartRecommendation> items;
+  final ValueChanged<CartRecommendation> onProductTap;
 
   @override
   Widget build(BuildContext context) {
@@ -427,8 +432,10 @@ class CartRecommendationSection extends StatelessWidget {
               padding: EdgeInsets.zero,
               itemCount: items.length,
               separatorBuilder: (context, index) => const SizedBox(width: 10),
-              itemBuilder: (context, index) =>
-                  _RecommendationCard(item: items[index]),
+              itemBuilder: (context, index) => _RecommendationCard(
+                item: items[index],
+                onTap: () => onProductTap(items[index]),
+              ),
             ),
           ),
         ],
@@ -438,73 +445,89 @@ class CartRecommendationSection extends StatelessWidget {
 }
 
 class _RecommendationCard extends StatelessWidget {
-  const _RecommendationCard({required this.item});
+  const _RecommendationCard({required this.item, required this.onTap});
 
   final CartRecommendation item;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: 130,
-      decoration: BoxDecoration(
+      child: Material(
         color: CartColors.card,
-        border: Border.all(color: CartColors.cardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 130,
-            height: 120,
-            child: Image.network(
-              item.image,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => const ColoredBox(
-                color: Color(0xFF3A1450),
-                child: Icon(
-                  Icons.image_not_supported_outlined,
-                  color: Colors.white54,
-                ),
-              ),
+        borderRadius: BorderRadius.zero,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: CartColors.cardBorder),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(6),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  item.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                SizedBox(
+                  width: 130,
+                  height: 120,
+                  child: Image.network(
+                    item.image,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) =>
+                        const ColoredBox(
+                          color: Color(0xFF3A1450),
+                          child: Icon(
+                            Icons.image_not_supported_outlined,
+                            color: Colors.white54,
+                          ),
+                        ),
                   ),
                 ),
-                Text(
-                  item.storeName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: CartColors.muted, fontSize: 10),
-                ),
-                Text(
-                  item.priceDisplay,
-                  style: const TextStyle(
-                    color: CartColors.price,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
+                Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        item.storeName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: CartColors.muted,
+                          fontSize: 10,
+                        ),
+                      ),
+                      Text(
+                        item.priceDisplay,
+                        style: const TextStyle(
+                          color: CartColors.price,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        'Rating ${item.rating.toStringAsFixed(1)}',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                Text(
-                  'Rating ${item.rating.toStringAsFixed(1)}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 10),
                 ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
