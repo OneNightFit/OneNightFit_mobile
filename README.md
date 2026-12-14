@@ -43,54 +43,12 @@ berkelanjutan.
 
 ## Daftar Modul
 
-  --------------------------------------------------------------------------------------------
-  Nama Modul        Deskripsi Modul   CRUD                                   Anggota Kelompok
-  ----------------- ----------------- -------------------------------------- -----------------
-  Authentication    Mengelola akun    **Create:** Membuat                    Kayla Alifah
-  and User          dan informasi     akun/register.`<br>`{=html}**Read:**   Khairunnisa
-  Dashboard         pribadi pengguna. Melihat profil dan riwayat             
-                    Fitur meliputi    aktivitas.`<br>`{=html}**Update:**     
-                    Register, Login,  Mengedit profil dan                    
-                    Logout, View      password.`<br>`{=html}**Delete:**      
-                    Profile, Edit     Menghapus akun.                        
-                    Profile, Activity                                        
-                    History, dan                                             
-                    Delete Account.                                          
-
-  Product Catalog   Mengelola daftar  **Create:** Menambahkan item baru ke   Khadijah Asy
-                    pakaian yang      katalog.`<br>`{=html}**Read:**         Syakira
-                    tersedia untuk    Menelusuri daftar baju dengan filter   
-                    disewa oleh       pencarian.`<br>`{=html}**Update:**     
-                    pembeli.          Mengubah deskripsi atau harga sewa     
-                                      item.`<br>`{=html}**Delete:**          
-                                      Menghapus item dari katalog.           
-
-  Product Cart      Mengelola         **Create:** Menambahkan produk ke      Zahra Nayla Azfa
-                    keranjang         keranjang dan membuat pesanan sewa     
-                    penyimpanan       (booking).`<br>`{=html}**Read:**       
-                    produk yang akan  Menampilkan daftar produk dalam        
-                    disewa oleh       keranjang.`<br>`{=html}**Update:**     
-                    pengguna sebelum  Mengubah lama hari peminjaman produk   
-                    melakukan         atau status pilihan                    
-                    pemesanan.        produk.`<br>`{=html}**Delete:**        
-                                      Menghapus produk dari keranjang.       
-
-  Inspo             Wadah bagi        **Create:** Membuat unggahan foto      Fahira Ryhanabila
-                    pengguna untuk    outfit baru, membuat kategori bookmark 
-                    membagikan foto   baru, dan menyukai                     
-                    gaya busana       postingan.`<br>`{=html}**Read:**       
-                    mereka, termasuk  Menampilkan feed komunitas, pencarian, 
-                    outfit yang       filter kategori, detail postingan,     
-                    menggunakan baju  serta halaman My Post, Like, dan       
-                    sewaan ONF. Fitur Bookmarks.`<br>`{=html}**Update:**     
-                    meliputi Upload,  Mengedit postingan sendiri, meliputi   
-                    Comment, Like,    judul, caption, hashtag, kategori,     
-                    Share, Bookmark,  foto, dan                              
-                    dan Search.       produk.`<br>`{=html}**Delete:**        
-                                      Menghapus kiriman milik sendiri,       
-                                      membatalkan like, dan menghapus        
-                                      bookmark.                              
-  --------------------------------------------------------------------------------------------
+| Nama Modul | Deskripsi Modul | CRUD | Anggota Kelompok |
+| --- | --- | --- | --- |
+| **Authentication and User Dashboard** | Mengelola akun dan informasi pribadi pengguna. Fitur meliputi Register, Login, Logout, View Profile, Edit Profile, Activity History, dan Delete Account. | **Create:** Membuat akun/register.<br>**Read:** Melihat profil dan riwayat aktivitas.<br>**Update:** Mengedit profil dan password.<br>**Delete:** Menghapus akun. | Kayla Alifah Khairunnisa |
+| **Product Catalog** | Mengelola daftar pakaian yang tersedia untuk disewa oleh pembeli. | **Create:** Menambahkan item baru ke katalog.<br>**Read:** Menelusuri daftar baju dengan filter pencarian.<br>**Update:** Mengubah deskripsi atau harga sewa item.<br>**Delete:** Menghapus item dari katalog. | Khadijah Asy Syakira |
+| **Product Cart** | Mengelola keranjang penyimpanan produk yang akan disewa oleh pengguna sebelum melakukan pemesanan. | **Create:** Menambahkan produk ke keranjang dan membuat pesanan sewa (booking).<br>**Read:** Menampilkan daftar produk dalam keranjang.<br>**Update:** Mengubah lama hari peminjaman produk atau status pilihan produk.<br>**Delete:** Menghapus produk dari keranjang. | Zahra Nayla Azfa |
+| **Inspo** | Wadah bagi pengguna untuk membagikan foto gaya busana mereka, termasuk outfit yang menggunakan baju sewaan ONF. Fitur meliputi Upload, Comment, Like, Share, Bookmark, dan Search. | **Create:** Membuat unggahan foto outfit baru, membuat kategori bookmark baru, dan menyukai postingan.<br>**Read:** Menampilkan feed komunitas, pencarian, filter kategori, detail postingan, serta halaman My Post, Like, dan Bookmarks.<br>**Update:** Mengedit postingan sendiri, meliputi judul, caption, hashtag, kategori, foto, dan produk.<br>**Delete:** Menghapus kiriman milik sendiri, membatalkan like, dan menghapus bookmark. | Fahira Ryhanabila |
 
 ## User Roles
 
@@ -105,16 +63,16 @@ berkelanjutan.
 
 ### Ringkasan Hak Akses
 
-  Fitur                               Guest   Buyer/User   Seller   Admin
-  ---------------------------------- ------- ------------ -------- -------
-  Melihat katalog produk                ✓         ✓          ✓        ✓
-  Melihat Inspo Feed                    ✓         ✓          ✓        ✓
-  Registrasi dan login                  ✓         ✓          ✓        ✓
-  Mengelola keranjang                  \-         ✓          ✓       \-
-  Melakukan checkout                   \-         ✓          ✓       \-
-  Mengunggah dan mengelola Inspo       \-         ✓          ✓       \-
-  Mengelola katalog produk             \-         \-         ✓        ✓
-  Pengelolaan website dan aplikasi     \-         \-         \-       ✓
+| Fitur | Guest | Buyer/User | Seller | Admin |
+| --- | :---: | :---: | :---: | :---: |
+| Melihat katalog produk | ✓ | ✓ | ✓ | ✓ |
+| Melihat Inspo Feed | ✓ | ✓ | ✓ | ✓ |
+| Registrasi dan login | ✓ | ✓ | ✓ | ✓ |
+| Mengelola keranjang | - | ✓ | - | - |
+| Melakukan checkout | - | ✓ | - | - |
+| Mengunggah dan mengelola Inspo | - | ✓ | - | - |
+| Mengelola katalog produk | - | - | ✓ | ✓ |
+| Pengelolaan website dan aplikasi | - | - | - | ✓ |
 
 > **Catatan:** Tabel ini merupakan ringkasan konseptual berdasarkan
 > deskripsi role aplikasi. Hak akses aktual pada setiap endpoint
@@ -152,28 +110,13 @@ berkelanjutan.
 
 ## Teknologi
 
-  -----------------------------------------------------------------------
-  Bagian                              Teknologi
-  ----------------------------------- -----------------------------------
-  Backend                             Django 5.2, Django REST Framework,
-                                      Token Authentication
-                                      (`rest_framework.authtoken`),
-                                      `django-cors-headers`, WhiteNoise,
-                                      Pillow
-
-  Database                            SQLite (lokal) dan PostgreSQL
-                                      (produksi/PWS), dipilih melalui
-                                      variabel lingkungan `PRODUCTION`
-
-  Mobile                              Flutter (Dart), paket `http`,
-                                      `http_parser`, `image_picker`,
-                                      `google_fonts`
-
-  Desain                              Figma; font judul Instrument Serif
-                                      dan font isi Manrope
-
-  Deployment                          PWS (Fasilkom UI)
-  -----------------------------------------------------------------------
+| Bagian | Teknologi |
+| --- | --- |
+| Backend | Django 5.2, Django REST Framework, Token Authentication, `django-cors-headers`, WhiteNoise, Pillow |
+| Persistensi data | SQLite saat lokal dan PostgreSQL saat `PRODUCTION=True`, keduanya diakses melalui Django ORM tanpa query SQL mentah |
+| Mobile | Flutter (Dart), `http`, `http_parser`, `image_picker`, `google_fonts` |
+| Desain | Figma, Instrument Serif, dan Manrope |
+| Deployment | PWS (Fasilkom UI) |
 
 ## API dan Sumber Data Eksternal
 
@@ -210,7 +153,7 @@ flowchart LR
     FS[Fake Store API<br/>fakestoreapi.com] -->|Import data produk dan inspo| DJ
 
     subgraph Backend [Backend Django di PWS]
-        DJ[Django<br/>Views dan Template] --- DB[(Database<br/>SQLite lokal / PostgreSQL)]
+        DJ[Django<br/>Views dan Template] --- DB[(SQLite lokal / PostgreSQL production)]
         DRF[Django REST Framework<br/>/api/v1/...] --- DB
     end
 
@@ -291,9 +234,9 @@ Untuk deployment, backend menggunakan konfigurasi lingkungan berikut:
 
 | Variabel | Fungsi |
 | :--- | :--- |
-| `PRODUCTION` | `True` untuk menggunakan PostgreSQL dan membatasi CORS |
-| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `SCHEMA` | Konfigurasi koneksi database PostgreSQL |
-| `CORS_ALLOWED_ORIGINS` | Daftar origin yang diizinkan, dipisahkan dengan koma (saat `PRODUCTION`) |
+| `PRODUCTION` | Mengaktifkan konfigurasi production dan PostgreSQL |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `SCHEMA` | Konfigurasi koneksi PostgreSQL saat production |
+| `CORS_ALLOWED_ORIGINS` | Daftar origin yang diizinkan, dipisahkan dengan koma |
 
 ---
 
@@ -304,7 +247,7 @@ Untuk deployment, backend menggunakan konfigurasi lingkungan berikut:
 Bagi pengguna yang ingin langsung mencoba aplikasi tanpa menjalankan *source code*, unduh file APK melalui **GitHub Releases**:
 
 1. Buka halaman [**Latest Release OneNightFit Mobile**](https://github.com/OneNightFit/OneNightFit_mobile/releases/latest).
-2. Gulir ke bagian **Assets** di bagian bawah halaman rilis, lalu klik file berakhiran **`.apk`** (misalnya `app-release.apk`) untuk mengunduh.
+2. Gulir ke bagian **Assets** di bagian bawah halaman rilis, lalu klik file `app-release.apk` untuk mengunduh.
 3. Buka file `.apk` yang telah terunduh melalui *File Manager* atau notifikasi browser.
 4. Jika muncul peringatan keamanan, pilih **Setelan (Settings)** dan aktifkan **Izinkan dari sumber ini** (*Allow from this source*), lalu ketuk **Install**.
 5. Jika muncul peringatan *Google Play Protect*, pilih **Detail selengkapnya (More details)** > **Tetap instal (Install anyway)**.
@@ -364,8 +307,9 @@ backend.
     OneNightFit. Perubahan data dilakukan melalui REST API.
 2.  Pastikan base URL pada `lib/core/config/api_config.dart` sesuai
     dengan lingkungan yang digunakan.
-3.  Backend menggunakan SQLite untuk pengembangan lokal dan PostgreSQL
-    untuk deployment di PWS.
+3.  Backend menggunakan SQLite saat lokal dan PostgreSQL saat production.
+    Keduanya diakses melalui Django ORM; aplikasi tidak menulis query SQL
+    secara langsung.
 4.  Endpoint yang membutuhkan autentikasi harus menerima token pada
     header request.
 5.  Gambar yang diunggah pengguna dikelola oleh backend melalui
@@ -1023,3 +967,91 @@ curl "http://localhost:8000/api/v1/inspo/posts/?kategori=Women&q=dress"
 curl -X POST http://localhost:8000/api/v1/inspo/posts/37/like/ \
   -H "Authorization: Token <token>"
 ```
+
+# AI Disclosure
+
+## AI Disclosure: Flutter APK dan Backend Django
+
+### 1. Alat AI yang Digunakan
+
+- ChatGPT sebagai AI assistant.
+- Claude sebagai AI assistant.
+
+### 2. Fokus Bantuan AI
+
+AI digunakan sebagai pendukung proses pengembangan aplikasi mobile Flutter
+yang dikompilasi menjadi APK dan backend Django yang menyediakan REST API.
+Bantuan AI mencakup:
+
+- **Flutter dan APK:** penyusunan struktur `lib/`, model, service HTTP, autentikasi token, konfigurasi environment, serta panduan build APK dengan `flutter build apk`.
+- **Integrasi Flutter–Django:** penentuan base URL untuk lokal, emulator
+  Android, dan deployment; format request/response JSON; serta diagnosis
+  masalah koneksi, autentikasi, dan status HTTP.
+- **Backend Django:** penyusunan model, migrasi, endpoint Django REST
+  Framework, serializer, permission berbasis role, Token Authentication,
+  validasi, serta format respons error.
+- **Persistensi data dan deployment:** pemahaman migrasi Django, penggunaan
+  SQLite melalui Django ORM, konfigurasi environment, dan deployment backend
+  ke PWS tanpa menulis query SQL secara langsung.
+- **Pengujian dan dokumentasi:** penyusunan skenario uji, pemeriksaan endpoint,
+  debugging, README, dan dokumentasi API.
+
+AI tidak digunakan untuk menggantikan proses pengembangan. Kode yang
+dihasilkan atau disarankan AI ditinjau, disesuaikan, diuji, dan diintegrasikan
+oleh anggota kelompok.
+
+### 3. Strategi Prompting
+
+- Memberikan konteks berupa struktur proyek Flutter dan Django, potongan kode,
+  pesan error, serta kebutuhan fitur.
+- Menggunakan percakapan bertahap untuk memperbaiki bug pada APK, REST API,
+  autentikasi, database, dan deployment.
+- Meminta langkah verifikasi melalui `flutter analyze`, pengujian endpoint,
+  `python manage.py test`, dan uji manual pada APK.
+
+### 4. Evaluasi Kritis terhadap Penggunaan AI
+
+AI digunakan sebagai alat bantu untuk memahami konsep, mengeksplorasi
+alternatif implementasi, menelusuri error, dan menyusun dokumentasi. AI tidak
+digunakan sebagai pengganti proses analisis dan pengembangan. Setiap saran
+tetap harus dicocokkan dengan struktur proyek Flutter dan Django yang benar-
+benar tersedia.
+
+Dalam pengembangan Flutter, AI membantu menyusun model data, service HTTP,
+halaman, widget, navigasi, autentikasi token, konfigurasi base URL, serta
+langkah build APK. Namun, saran AI dapat menggunakan nama file, package,
+method, atau pola arsitektur yang berbeda dari proyek ini. Karena itu, kode
+yang disarankan tidak langsung ditempel seluruhnya. Kode diperiksa kembali
+terhadap import, tipe data, endpoint, state widget, dan perilaku aplikasi pada
+Android sebelum digunakan.
+
+Dalam pengembangan backend Django, AI membantu menjelaskan model, migration,
+URL, view, serializer, permission, Django REST Framework, dan alur request
+serta response. AI juga dapat mengasumsikan field, endpoint, atau konfigurasi
+yang belum tentu ada. Saran tersebut harus divalidasi terhadap model Django,
+database, aturan role Buyer/Seller, dan kontrak API yang dipakai aplikasi
+Flutter.
+
+Proyek ini menggunakan Django ORM untuk mengakses SQLite saat lokal dan
+PostgreSQL saat production. Aplikasi tidak menulis query SQL secara langsung.
+Oleh sebab itu, saran AI yang menggunakan SQL mentah atau mengasumsikan
+database lain tidak diterapkan begitu saja. Solusi disesuaikan ke query Django
+ORM, migration bawaan Django, dan konfigurasi yang benar-benar digunakan pada
+backend.
+
+Proses verifikasi dilakukan melalui `flutter analyze`, pengujian endpoint,
+`python manage.py test`, pemeriksaan migration, uji manual pada emulator atau
+perangkat Android, serta build APK. Jika terjadi perbedaan antara hasil build,
+respons backend, dan dokumentasi, anggota kelompok memeriksa log serta kode
+sumber untuk menentukan penyebabnya sebelum mengambil keputusan.
+
+AI juga tidak dapat menjamin bahwa seluruh saran sudah aman, efisien, atau
+sesuai kebutuhan pengguna. Aspek seperti validasi input, token autentikasi,
+permission, kepemilikan data, status rental, error handling, dan kompatibilitas
+base URL tetap ditinjau secara manual. Pengujian, debugging, review perubahan,
+keputusan teknis, dan proses rilis APK dilakukan oleh anggota kelompok.
+
+Dengan demikian, AI berperan sebagai pendukung pembelajaran dan produktivitas
+dalam pembuatan APK Flutter serta backend Django. Implementasi akhir adalah
+hasil adaptasi, pengujian, dan tanggung jawab anggota kelompok, bukan keluaran
+AI yang digunakan tanpa pemeriksaan.
