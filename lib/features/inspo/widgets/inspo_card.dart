@@ -65,3 +65,4 @@ class InspoCard extends StatelessWidget {
     );
   }
 }
+
